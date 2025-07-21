@@ -1,0 +1,188 @@
+/* General page styling */
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #f8f9fa;
+}
+
+#wrapper {
+    display: flex;
+    align-items: stretch;
+}
+
+/* Sidebar base styles */
+#sidebar-wrapper {
+    position: fixed;
+    height: 100vh;
+    width: 60px; /* Collapsed width */
+    overflow: hidden;
+    background-color: #343a40;
+    transition: width 0.3s ease;
+}
+
+/* Sidebar Heading */
+.sidebar-heading {
+    text-align: center;
+    font-size: 1rem;
+    background-color: #212529;
+}
+
+#sidebar-logo {
+    width: 40px; /* Adjust width for a smaller logo */
+    height: auto; /* Maintain aspect ratio */
+    margin-right: 10px; /* Add some spacing to the right */
+    transition: width 0.3s ease; /* Smooth resizing */
+}
+
+#sidebar-wrapper.expanded #sidebar-logo {
+    width: 100px; /* Slightly larger for expanded state */
+}
+
+#sidebar-title {
+    display: none; /* Hide the title when collapsed */
+    transition: opacity 0.3s ease;
+}
+
+#sidebar-wrapper.expanded #sidebar-title {
+    display: inline;
+}
+#sidebar-wrapper.expanded {
+    width: 250px;
+}
+
+/* Sidebar items */
+#sidebar-wrapper .list-group-item {
+    border: none;
+    text-align: left;
+}
+
+#sidebar-wrapper .list-group-item i {
+    font-size: 20px;
+    margin-right: 10px;
+}
+
+/* Hide text when collapsed */
+#sidebar-wrapper .list-group-item span {
+    display: none;
+}
+
+#sidebar-wrapper.expanded .list-group-item span {
+    display: inline;
+}
+
+/* Hover effect */
+#sidebar-wrapper .list-group-item:hover {
+    background-color: #495057;
+    cursor: pointer;
+}
+
+/* Sidebar Toggle Button */
+#menu-toggle {
+    background-color: #007bff;
+    border-color: #007bff;
+    color: white;
+}
+
+#menu-toggle:hover {
+    background-color: #0056b3;
+}
+
+/* Page Content */
+#page-content-wrapper {
+    margin-left: 60px; /* Adjust margin for collapsed sidebar */
+    transition: margin-left 0.3s ease;
+    width: 100%;
+    padding: 2rem;
+}
+
+#sidebar-wrapper.expanded ~ #page-content-wrapper {
+    margin-left: 250px; /* Adjust for expanded sidebar */
+}
+
+.navbar {
+    padding: 1rem;
+}
+
+.container-fluid {
+    margin-top: 1rem;
+}
+
+h1 {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Form Styling */
+form {
+    background-color: #fff;
+    padding: 2rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+#logoPreview {
+    width: 150px;
+    height: 150px;
+    border: 2px solid #ddd;
+    border-radius: 5px;
+    object-fit: cover; /* Ensures the image scales proportionally */
+}
+
+#changeLogoBtn {
+    margin-top: 10px;
+}
+
+.form-control {
+    border-radius: 0.25rem;
+}
+
+button {
+    border-radius: 0.25rem;
+}
+
+/* Buttons */
+button.btn {
+    margin-right: 0.5rem;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+}
+
+.btn-info {
+    background-color: #17a2b8;
+}
+
+.btn-warning {
+    background-color: #ffc107;
+}
+
+.btn-success {
+    background-color: #28a745;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+}
+
+/* Dropdown styling */
+.dropdown-menu a {
+    font-size: 0.9rem;
+    color: #212529;
+}
+
+.dropdown-menu a:hover {
+    background-color: #f1f1f1;
+}
+
+.dropdown-menu .dropdown-divider {
+    margin: 0.5rem 0;
+}
+
+.dropdown-menu .text-muted {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
