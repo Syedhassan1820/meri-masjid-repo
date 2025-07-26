@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -264,7 +263,7 @@ main {
                         <div class="navbar-nav ms-lg-auto mx-xl-auto">
                             <a href="index.html" class="nav-item nav-link active">Home</a>
                             <a href="about.html" class="nav-item nav-link">About</a>
-                            <a href="select.html" class="nav-item nav-link">Select Masjid</a>
+                            <a href="select.php" class="nav-item nav-link">Select Masjid</a>
                             <a href="register.html" class="nav-item nav-link">Register Masjid</a>
                             <div class="nav-item dropdown">
                                 <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
@@ -286,11 +285,48 @@ main {
 
     <main>
         <div class="container mt-5">
-    <h2 class="mb-4 text-center">Select a Masjid</h2>
-    <div class="row">
-        
-    </div>
-</div>
+            <h2 class="mb-4 text-center">Select a Masjid</h2>
+            <div class="row">
+                <?php
+                // Database connection
+                $host = "localhost";
+                $user = "root";
+                $password = "root";
+                $dbname = "masjid_portal";
+
+                $conn = new mysqli($host, $user, $password, $dbname);
+
+                if ($conn->connect_error) {
+                    die("Connection failed: " . $conn->connect_error);
+                }
+
+                // Fetch all masjids
+                $sql = "SELECT id, masjid_name, street_address, city, state, logo_path FROM masjids";
+                $result = $conn->query($sql);
+
+                if ($result && $result->num_rows > 0):
+                    while($row = $result->fetch_assoc()): ?>
+                        <div class="col-md-4 mb-4">
+                            <div class="card masjid-card">
+                                <img src="<?= htmlspecialchars($row['logo_path']) ?>" class="card-img-top logo-img p-3" alt="Masjid Logo">
+                                <div class="card-body">
+                                    <h5 class="card-title"><?= htmlspecialchars($row['masjid_name']) ?></h5>
+                                    <p class="card-text">
+                                        <?= htmlspecialchars($row['street_address']) ?><br>
+                                        <?= htmlspecialchars($row['city']) ?>, <?= htmlspecialchars($row['state']) ?>
+                                    </p>
+                                    <a href="timing_screen.php?id=<?= $row['id'] ?>" class="btn btn-primary btn-block">View Timings</a>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endwhile;
+                else: ?>
+                    <p class="text-center">No masjids found.</p>
+                <?php endif;
+                $conn->close();
+                ?>
+            </div>
+        </div>
     </main>
      <!-- Footer Start -->
      <div class="container-fluid footer pt-5 wow fadeIn" data-wow-delay="0.1s">
@@ -413,47 +449,6 @@ main {
     <!-- Template Javascript -->
     <script src="js/main.js"></script>
 
-        <?php
-// Database connection
-$host = "localhost";
-$user = "root";
-$password = "root";
-$dbname = "masjid_portal";
-
-$conn = new mysqli("localhost", "root", "root", "masjid_portal");
-
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
-}
-
-// Fetch all masjids
-$sql = "SELECT id, masjid_name, street_address, city, state, logo_path FROM masjids";
-$result = $conn->query($sql);
-
-
-
-if ($result->num_rows > 0): ?>
-            <?php while($row = $result->fetch_assoc()): ?>
-                <div class="col-md-4 mb-4">
-                    <div class="card masjid-card">
-                        <img src="<?= htmlspecialchars($row['logo_path']) ?>" class="card-img-top logo-img p-3" alt="Masjid Logo">
-                        <div class="card-body">
-                            <h5 class="card-title"><?= htmlspecialchars($row['masjid_name']) ?></h5>
-                            <p class="card-text">
-                                <?= htmlspecialchars($row['street_address']) ?><br>
-                                <?= htmlspecialchars($row['city']) ?>, <?= htmlspecialchars($row['state']) ?>
-                            </p>
-                            <a href="timing_screen.html?id=<?= $row['id'] ?>" class="btn btn-primary btn-block">View Timings</a>
-                        </div>
-                    </div>
-                </div>
-            <?php endwhile; ?>
-        <?php else: ?>
-            <p class="text-center">No masjids found.</p>
-        <?php endif;
-        $conn->close();
-
-?>
 </body>
 
 </html>

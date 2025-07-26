@@ -335,7 +335,7 @@ main {
                         <div class="navbar-nav ms-lg-auto mx-xl-auto">
                             <a href="index.html" class="nav-item nav-link active">Home</a>
                             <a href="about.html" class="nav-item nav-link">About</a>
-                            <a href="select.html" class="nav-item nav-link">Select Masjid</a>
+                            <a href="select.php" class="nav-item nav-link">Select Masjid</a>
                             <a href="register.html" class="nav-item nav-link">Register Masjid</a>
                             <div class="nav-item dropdown">
                                 <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
@@ -601,12 +601,40 @@ main {
         })
         .then(res => res.json())
         .then(data => {
+            // Remove any previous message
+            let oldMsg = document.getElementById('formMessage');
+            if (oldMsg) oldMsg.remove();
+
+            // Create message div
+            const msgDiv = document.createElement('div');
+            msgDiv.id = 'formMessage';
+            msgDiv.style.marginTop = '20px';
+            msgDiv.style.padding = '15px';
+            msgDiv.style.borderRadius = '5px';
+            msgDiv.style.fontWeight = 'bold';
+            msgDiv.style.textAlign = 'center';
+
             if (data.status === 'success') {
-                alert(data.message);
-                window.location.href = 'select.php'; // Redirect after success
+                registerForm.style.display = 'none';
+                msgDiv.style.background = '#d4edda';
+                msgDiv.style.color = '#155724';
+                msgDiv.innerHTML = `
+                    <h4>Masjid registered successfully!</h4>
+                    <button id="gotoSelect" class="btn btn-primary mt-3">Go to Select Masjid</button>
+                `;
             } else {
-                const msg = Array.isArray(data.message) ? data.message.join("\n") : data.message;
-                alert("Error:\n" + msg);
+                msgDiv.style.background = '#f8d7da';
+                msgDiv.style.color = '#721c24';
+                const msg = Array.isArray(data.message) ? data.message.join("<br>") : data.message;
+                msgDiv.innerHTML = `<h4>${msg}</h4>`;
+            }
+            registerForm.parentNode.appendChild(msgDiv);
+
+            const gotoBtn = document.getElementById('gotoSelect');
+            if (gotoBtn) {
+                gotoBtn.onclick = function() {
+                    window.location.href = 'select.php';
+                };
             }
         })
         .catch(err => {

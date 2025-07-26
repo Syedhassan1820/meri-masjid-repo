@@ -19,6 +19,11 @@
 </script>
 </body>
 <?php
+// filepath: [register_masjid.php](http://_vscodecontentref_/3)
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
 header('Content-Type: application/json');
 $errors = [];
 
@@ -26,8 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $conn = new mysqli("localhost", "root", "root", "masjid_portal");
 
     if ($conn->connect_error) {
-    echo json_encode(["status" => "error", "message" => "Database connection failed."]);
-    exit;
+        echo json_encode(["status" => "error", "message" => "Database connection failed."]);
+        exit;
     }
 
     $name = $_POST['masjidName'];
