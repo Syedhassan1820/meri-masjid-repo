@@ -441,8 +441,39 @@ footer {
 </head>
 <body>
     <header>
-        <!-- Same navbar as register.html -->
-    </header>
+    <div class="container-fluid fixed-top">
+        <div class="container">
+            <nav class="navbar navbar-light navbar-expand-lg py-3">
+                <a href="index.html" class="navbar-brand">
+                    <img src="logo.png" alt="app_logo" width="50" height="50">
+                    <h1 class="mb-0">MY<span class="text-primary">Masjid</span></h1>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                    <span class="fa fa-bars text-primary"></span>
+                </button>
+                <div class="collapse navbar-collapse bg-white" id="navbarCollapse">
+                    <div class="navbar-nav ms-lg-auto mx-xl-auto">
+                        <a href="index.html" class="nav-item nav-link active">Home</a>
+                        <a href="about.html" class="nav-item nav-link">About</a>
+                        <a href="select.php" class="nav-item nav-link">Select Masjid</a>
+                        <a href="register.html" class="nav-item nav-link">Register Masjid</a>
+                        <div class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
+                            <div class="dropdown-menu m-0 rounded-0">
+                                <a href="blog.html" class="dropdown-item">Latest Blog</a>
+                                <a href="team.html" class="dropdown-item">Our Team</a>
+                                <a href="testimonial.html" class="dropdown-item">Testimonial</a>
+                                <a href="404.html" class="dropdown-item">404 Page</a>
+                            </div>
+                        </div>
+                        <a href="contact.html" class="nav-item nav-link">Contact</a>
+                    </div>
+                    <a href="register.html" class="btn btn-primary py-2 px-4 d-none d-xl-inline-block">New User?</a>
+                </div>
+            </nav>
+        </div>
+    </div>
+</header>
 
     <main class="form-container">
         <form id="loginForm" class="login-form">
@@ -453,9 +484,12 @@ footer {
                 <input type="email" id="loginEmail" name="loginEmail" required>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" style="position:relative;">
                 <label for="loginPassword">Password</label>
-                <input type="password" id="loginPassword" name="loginPassword" required>
+                <input type="password" class="form-control" id="loginPassword" name="loginPassword" required>
+                <span id="togglePassword" style="position:absolute; right:10px; top:38px; cursor:pointer;">
+                    <i class="fa fa-eye" id="eyeIcon"></i>
+                </span>
             </div>
 
             <div class="form-links">
@@ -464,6 +498,11 @@ footer {
 
             <button type="submit" class="submit-btn">Login</button>
         </form>
+
+        <div style="margin-top:20px;">
+            <a href="register.html" class="btn btn-secondary">Register New Masjid</a>
+            <a href="forgot-password.html" class="btn btn-link">Forgot Password?</a>
+        </div>
     </main>
 
     <script>
@@ -482,11 +521,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const result = await response.text();
 
-        if (result === 'success') {
+        if (result.trim() === 'success') {
             window.location.href = 'dashboard.php';
         } else {
-            alert('Invalid email or password');
+            // Show error message in the page
+            let msgDiv = document.getElementById('loginMessage');
+            if (!msgDiv) {
+                msgDiv = document.createElement('div');
+                msgDiv.id = 'loginMessage';
+                loginForm.appendChild(msgDiv);
+            }
+            msgDiv.style.color = 'red';
+            msgDiv.style.marginTop = '10px';
+            msgDiv.textContent = 'Invalid email or password';
         }
+    });
+
+    const passwordInput = document.getElementById('loginPassword');
+    const togglePassword = document.getElementById('togglePassword');
+    const eyeIcon = document.getElementById('eyeIcon');
+    togglePassword.addEventListener('click', function() {
+        const type = passwordInput.type === 'password' ? 'text' : 'password';
+        passwordInput.type = type;
+        eyeIcon.className = type === 'password' ? 'fa fa-eye' : 'fa fa-eye-slash';
     });
 });
 </script>

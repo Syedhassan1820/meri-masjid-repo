@@ -1,25 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <script>
-    .then(data => {
-    if (data.status === 'success') {
-        alert(data.message);
-        window.location.href = 'select.php';
-    } else {
-        alert("Error:\n" + data.message);
-    }
-})
-
-</script>
-</body>
 <?php
-// filepath: [register_masjid.php](http://_vscodecontentref_/3)
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
@@ -59,11 +38,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errors)) {
         $hashed = password_hash($password, PASSWORD_DEFAULT);
-        $stmt = $conn->prepare("INSERT INTO masjids (masjid_name, street_address, postal_code, country, state, city, phone, email, password, logo_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $stmt = $conn->prepare("INSERT INTO masjids (masjid_name, street_address, postal_code, country, state, city, phone, email, password, logo_path, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
         $stmt->bind_param("ssssssssss", $name, $street, $postal, $country, $state, $city, $phone, $email, $hashed, $logo_path);
 
         if ($stmt->execute()) {
-            echo json_encode(['status' => 'success', 'message' => 'Masjid registered successfully.']);
+            $masjid_id = $conn->insert_id;
+
+            // Insert default timings for this masjid
+            $prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Jumah'];
+            foreach ($prayers as $prayer) {
+                $insert = $conn->prepare("INSERT INTO masjid_timings (masjid_id, prayer_name, azan_time, jamaat_time, tomorrow_time) VALUES (?, ?, '05:00', '05:30', '05:00')");
+                $insert->bind_param("is", $masjid_id, $prayer);
+                $insert->execute();
+            }
+
+            echo json_encode(['status' => 'success', 'message' => 'Masjid registered successfully! Redirecting to login...']);
         } else {
             echo json_encode(['status' => 'error', 'message' => 'Database error: ' . $conn->error]);
         }
@@ -72,5 +61,3 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-
-</html>

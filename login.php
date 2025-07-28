@@ -1,9 +1,10 @@
 <?php
 session_start();
-require_once 'db_config.php';  // This will create $pdo
+require_once 'db_config.php';
 
 $email = $_POST['loginEmail'] ?? '';
 $password = $_POST['loginPassword'] ?? '';
+
 
 if (!empty($email) && !empty($password)) {
     $stmt = $pdo->prepare("SELECT id, password FROM masjids WHERE email = ?");
@@ -14,9 +15,9 @@ if (!empty($email) && !empty($password)) {
         $_SESSION['masjid_id'] = $masjid['id'];
         echo "success";
     } else {
-        echo "fail"; // wrong password
+        echo "fail";
     }
 } else {
-    echo "fail"; // missing fields
+    echo "fail";
 }
 ?>

@@ -361,13 +361,13 @@ main {
             
             <div class="form-group">
                 <label for="masjidLogo">Masjid Logo</label>
-                <input type="file" id="masjidLogo" name="masjidLogo" accept="image/*" required>
+                <input type="file" class="form-control-file" id="masjidLogo" name="masjidLogo" accept="image/*" required>
                 <div id="logoPreview" class="logo-preview"></div>
             </div>
 
             <div class="form-group">
                 <label for="masjidName">Masjid Name</label>
-                <input type="text" id="masjidName" name="masjidName" required>
+                <input type="text" class="form-control" id="masjidName" name="masjidName" required>
             </div>
 
             <div class="form-group">
@@ -377,7 +377,7 @@ main {
 
             <div class="form-group">
                 <label for="postalCode">Postal Code</label>
-                <input type="text" id="postalCode" name="postalCode" required>
+                <input type="text" class="form-control" id="postalCode" name="postalCode" pattern="^\d{5,6}$" required>
             </div>
 
             <div class="form-group">
@@ -402,17 +402,17 @@ main {
 
             <div class="form-group">
                 <label for="phone">Phone Number</label>
-                <input type="tel" id="phone" name="phone" required>
+                <input type="text" class="form-control" id="phone" name="phone" pattern="^\d{10}$" required>
             </div>
 
             <div class="form-group">
                 <label for="email">Email</label>
-                <input type="email" id="email" name="email" required>
+                <input type="email" class="form-control" id="email" name="email" required>
             </div>
 
             <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" required>
+                <input type="password" class="form-control" id="password" name="password" minlength="8" required>
             </div>
 
             <button type="submit" class="submit-btn">Register Masjid</button>
@@ -539,112 +539,92 @@ main {
     <!-- Template Javascript -->
     <script src="js/main.js"></script>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Elements
     const registerForm = document.getElementById('registerForm');
     const logoInput = document.getElementById('masjidLogo');
     const logoPreview = document.getElementById('logoPreview');
-    const countrySelect = document.getElementById('country');
-    const stateSelect = document.getElementById('state');
-
-    // Load countries
-    fetch('https://restcountries.com/v3.1/all')
-        .then(response => response.json())
-        .then(data => {
-            const countries = data.map(country => country.name.common).sort();
-            countries.forEach(country => {
-                const option = document.createElement('option');
-                option.value = country;
-                option.textContent = country;
-                countrySelect.appendChild(option);
-            });
-        });
+    const email = document.getElementById('email');
+    const password = document.getElementById('password');
+    const phone = document.getElementById('phone');
+    const postal = document.getElementById('postalCode');
+    const msgDiv = document.createElement('div');
+    msgDiv.id = 'formMessage';
+    registerForm.parentNode.appendChild(msgDiv);
 
     // Logo preview
     logoInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (file) {
             const reader = new FileReader();
-            reader.onload = (e) => {
-                logoPreview.style.backgroundImage = `url(${e.target.result})`;
+            reader.onload = (ev) => {
+                logoPreview.style.backgroundImage = `url(${ev.target.result})`;
             };
             reader.readAsDataURL(file);
         }
     });
 
-    // Form submission
-    document.addEventListener('DOMContentLoaded', () => {
-    const registerForm = document.getElementById('registerForm');
-    const logoInput = document.getElementById('masjidLogo');
-    const logoPreview = document.getElementById('logoPreview');
-
-    // Preview logo
-    logoInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                logoPreview.style.backgroundImage = `url(${e.target.result})`;
-            };
-            reader.readAsDataURL(file);
+    // Live validation
+    registerForm.addEventListener('input', function(e) {
+        if (e.target.checkValidity()) {
+            e.target.classList.remove('is-invalid');
+            e.target.classList.add('is-valid');
+        } else {
+            e.target.classList.remove('is-valid');
+            e.target.classList.add('is-invalid');
         }
+    });
+
+    // Custom validation
+    email.addEventListener('input', function() {
+        this.setCustomValidity(this.value.match(/^[^@]+@[^@]+\.[^@]+$/) ? '' : 'Enter a valid email address.');
+    });
+    password.addEventListener('input', function() {
+        this.setCustomValidity(this.value.length >= 8 ? '' : 'Password must be at least 8 characters.');
+    });
+    phone.addEventListener('input', function() {
+        this.setCustomValidity(this.value.match(/^\d{10}$/) ? '' : 'Enter a valid 10-digit phone number.');
+    });
+    postal.addEventListener('input', function() {
+        this.setCustomValidity(this.value.match(/^\d{5,6}$/) ? '' : 'Enter a valid postal code.');
+    });
+    logoInput.addEventListener('change', function() {
+        this.setCustomValidity(this.files.length ? '' : 'Please upload a logo.');
     });
 
     // AJAX form submit
-    registerForm.addEventListener('submit', (e) => {
+    registerForm.addEventListener('submit', async function(e) {
         e.preventDefault();
+        if (!registerForm.checkValidity()) {
+            registerForm.classList.add('was-validated');
+            registerForm.reportValidity();
+            return;
+        }
         const formData = new FormData(registerForm);
+        const res = await fetch('register_masjid.php', { method: 'POST', body: formData });
+        const data = await res.json();
 
-        fetch('register_masjid.php', {
-            method: 'POST',
-            body: formData
-        })
-        .then(res => res.json())
-        .then(data => {
-            // Remove any previous message
-            let oldMsg = document.getElementById('formMessage');
-            if (oldMsg) oldMsg.remove();
+        msgDiv.style.marginTop = '20px';
+        msgDiv.style.padding = '15px';
+        msgDiv.style.borderRadius = '5px';
+        msgDiv.style.fontWeight = 'bold';
+        msgDiv.style.textAlign = 'center';
 
-            // Create message div
-            const msgDiv = document.createElement('div');
-            msgDiv.id = 'formMessage';
-            msgDiv.style.marginTop = '20px';
-            msgDiv.style.padding = '15px';
-            msgDiv.style.borderRadius = '5px';
-            msgDiv.style.fontWeight = 'bold';
-            msgDiv.style.textAlign = 'center';
-
-            if (data.status === 'success') {
-                registerForm.style.display = 'none';
-                msgDiv.style.background = '#d4edda';
-                msgDiv.style.color = '#155724';
-                msgDiv.innerHTML = `
-                    <h4>Masjid registered successfully!</h4>
-                    <button id="gotoSelect" class="btn btn-primary mt-3">Go to Select Masjid</button>
-                `;
-            } else {
-                msgDiv.style.background = '#f8d7da';
-                msgDiv.style.color = '#721c24';
-                const msg = Array.isArray(data.message) ? data.message.join("<br>") : data.message;
-                msgDiv.innerHTML = `<h4>${msg}</h4>`;
-            }
-            registerForm.parentNode.appendChild(msgDiv);
-
-            const gotoBtn = document.getElementById('gotoSelect');
-            if (gotoBtn) {
-                gotoBtn.onclick = function() {
-                    window.location.href = 'select.php';
-                };
-            }
-        })
-        .catch(err => {
-            alert("Submission failed. Please try again.");
-            console.error(err);
-        });
+        if (data.status === 'success') {
+            registerForm.style.display = 'none';
+            msgDiv.style.background = '#d4edda';
+            msgDiv.style.color = '#155724';
+            msgDiv.innerHTML = `<h4>${data.message}</h4>`;
+            setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+        } else {
+            msgDiv.style.background = '#f8d7da';
+            msgDiv.style.color = '#721c24';
+            const msg = Array.isArray(data.message) ? data.message.join("<br>") : data.message;
+            msgDiv.innerHTML = `<h4>${msg}</h4>`;
+        }
     });
 });
-
-});
-    </script>
+</script>
 </body>
 </html>
