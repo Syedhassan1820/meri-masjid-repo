@@ -1,4 +1,3 @@
-
 /*** Spinner Start ***/
 
 #spinner {
@@ -108,18 +107,6 @@ h4, h5, h6, .h4, .h5, .h6 {
 }
 /*** Button End ***/
 
-
-/*** Topbar Start ***/
-.topbar .topbar-inner {
-    height: 45px;
-    padding: 10px 15px;
-    background: rgba(255, 255, 255, .5);
-}
-
-
-/*** Topbar End ***/
-
-
 /*** Navbar Start ***/
 .fixed-top {
     transition: .5s;
@@ -128,10 +115,10 @@ h4, h5, h6, .h4, .h5, .h6 {
     display: inline;
     padding-left: 5px;
 }
-a.navbar-brand{
+/*a.navbar-brand{
     display: flex;
     justify-content: center;
-}
+}*/
 a.navbar-brand img{
     border-radius: 5px;
 }
@@ -201,7 +188,7 @@ a.navbar-brand img{
 /*** Hero Header ***/
 .hero-header {
     margin-bottom: 6rem;
-    padding-top: 15rem;
+    padding-top: 10rem;
     padding-bottom: 6rem;
     background: url("../img/hero.jpg"), center center no-repeat;
     background-size: cover;
@@ -493,3 +480,8 @@ ul {
     color: var(--bs-primary) !important;
 }
 /*** Footer End ***/
+
+
+body {
+    padding-top: 90px; /* Try 120px, adjust if needed */
+}

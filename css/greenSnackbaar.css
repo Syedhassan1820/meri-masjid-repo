@@ -1,0 +1,46 @@
+
+      /* snackbaar */
+      #greensnackbar {
+        visibility: hidden;
+        min-width: 250px;
+        background-color: #17f104;
+        color: #fff;
+        text-align: center;
+        border-radius: 4px;
+        padding: 12px;
+        position: fixed;
+        z-index: 9999;
+        top: 20px; /* Position at top */
+        right: 20px; /* Start from left */
+        font-size: 14px;
+        transform: translateX(0);
+      }
+
+      #greensnackbar.show {
+        visibility: visible;
+        animation: slidein 0.5s forwards, fadeout 0.5s 2s forwards;
+      }
+
+      @keyframes slidein {
+        from {
+          transform: translateX(100px); /* Start far left */
+          opacity: 0;
+        }
+        to {
+          transform: translateX(-50px); /* Slide slightly right */
+          opacity: 1;
+        }
+      }
+
+      @keyframes fadeout {
+        from {
+          transform: translateX(-50px);
+          opacity: 1;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 0;
+        }
+      }
+
+      /* snackbaar */

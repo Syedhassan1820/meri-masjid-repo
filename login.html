@@ -4,6 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - MYMasjid</title>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+        <!-- Google Web Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+
+        <!-- Icon Font Stylesheet -->
+        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+        <!-- Libraries Stylesheet -->
+        <link href="lib/animate/animate.min.css" rel="stylesheet">
+        <link href="lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+
+        <!-- Customized Bootstrap Stylesheet -->
+        <link href="css/bootstrap.min.css" rel="stylesheet">
+
+        <!-- Template Stylesheet -->
+        <link href="css/style.css" rel="stylesheet">
     <style>
         * {
     margin: 0;
@@ -14,6 +35,7 @@
 body {
     font-family: Arial, sans-serif;
     line-height: 1.6;
+    padding-top: 90px;
 }
 
 /* Header and Navbar */
@@ -440,13 +462,13 @@ footer {
     </style>
 </head>
 <body>
-    <header>
+<header>
     <div class="container-fluid fixed-top">
         <div class="container">
             <nav class="navbar navbar-light navbar-expand-lg py-3">
-                <a href="index.html" class="navbar-brand">
+                <a href="index.html" class="navbar-brand d-flex align-items-center">
                     <img src="logo.png" alt="app_logo" width="50" height="50">
-                    <h1 class="mb-0">MY<span class="text-primary">Masjid</span></h1>
+                    <h1 class="mb-0 ms-2">MY<span class="text-primary">Masjid</span></h1>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
                     <span class="fa fa-bars text-primary"></span>
@@ -456,7 +478,6 @@ footer {
                         <a href="index.html" class="nav-item nav-link active">Home</a>
                         <a href="about.html" class="nav-item nav-link">About</a>
                         <a href="select.php" class="nav-item nav-link">Select Masjid</a>
-                        <a href="register.html" class="nav-item nav-link">Register Masjid</a>
                         <div class="nav-item dropdown">
                             <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
                             <div class="dropdown-menu m-0 rounded-0">
@@ -468,7 +489,7 @@ footer {
                         </div>
                         <a href="contact.html" class="nav-item nav-link">Contact</a>
                     </div>
-                    <a href="register.html" class="btn btn-primary py-2 px-4 d-none d-xl-inline-block">New User?</a>
+                    <a href="register.html" class="btn btn-primary py-2 px-4 d-none d-xl-inline-block">Register Masjid</a>
                 </div>
             </nav>
         </div>
@@ -499,13 +520,14 @@ footer {
             <button type="submit" class="submit-btn">Login</button>
         </form>
 
-        <div style="margin-top:20px;">
+        <div style="margin-top:20px; text-align:center;">
             <a href="register.html" class="btn btn-secondary">Register New Masjid</a>
-            <a href="forgot-password.html" class="btn btn-link">Forgot Password?</a>
         </div>
     </main>
 
-    <script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
 document.addEventListener('DOMContentLoaded', () => {
     const loginForm = document.getElementById('loginForm');
 
