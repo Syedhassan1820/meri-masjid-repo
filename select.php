@@ -23,224 +23,6 @@
 
      <!-- Template Stylesheet -->
      <link href="css/style.css" rel="stylesheet">
-
-    <style>
-        * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    line-height: 1.6;
-    padding-top: 40px;
-}
-
-
-/* Main Content */
-main {
-    padding: 2rem 5%;
-}
-
-/* Masjid Grid Styles */
-.page-title {
-    text-align: center;
-    margin: 2rem 0;
-    color: #333;
-}
-
-.masjid-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 2rem;
-    padding: 2rem 5%;
-}
-
-.masjid-card {
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-    transition: transform 0.3s;
-}
-
-.masjid-card:hover {
-    transform: translateY(-5px);
-}
-
-.masjid-logo {
-    width: 100%;
-    height: 200px;
-    object-fit: cover;
-}
-
-.masjid-info {
-    padding: 1.5rem;
-}
-
-.masjid-name {
-    font-size: 1.25rem;
-    font-weight: bold;
-    margin-bottom: 0.5rem;
-    color: #333;
-}
-
-.masjid-address {
-    color: #666;
-    line-height: 1.4;
-}
-
-/* Responsive Design */
-@media screen and (max-width: 768px) {
-   
-    /* Form Styles Mobile */
-    .form-container {
-        margin: 1rem;
-        padding: 1.5rem;
-        max-width: 100%;
-    }
-
-    .form-group {
-        margin-bottom: 1rem;
-    }
-
-    .form-group input,
-    .form-group select {
-        padding: 0.8rem;
-        font-size: 16px; /* Prevents zoom on iOS */
-    }
-
-    /* Masjid Grid Mobile */
-    .masjid-grid {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-        padding: 1rem;
-    }
-
-    .masjid-card {
-        max-width: 100%;
-    }
-
-    /* Button Styles Mobile */
-    .submit-btn {
-        padding: 0.8rem;
-        width: 100%;
-    }
-}
-
-@media screen and (max-width: 1200px) {
-    .masjid-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1.5rem;
-        padding: 1.5rem 3%;
-    }
-}
-
-@media screen and (max-width: 992px) {
-    .masjid-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .form-container {
-        max-width: 90%;
-    }
-}
-
-@media screen and (max-width: 480px) {
-
-    /* Form Styles Small Mobile */
-    .form-container {
-        margin: 0.5rem;
-        padding: 1rem;
-    }
-
-    .form-group label {
-        font-size: 0.9rem;
-    }
-
-    .form-group input,
-    .form-group select {
-        padding: 0.7rem;
-    }
-
-    .logo-preview {
-        width: 120px;
-        height: 120px;
-    }
-
-    /* Masjid Card Styles Small Mobile */
-    .masjid-card {
-        margin-bottom: 1rem;
-    }
-
-    .masjid-logo {
-        height: 150px;
-    }
-
-    .masjid-info {
-        padding: 1rem;
-    }
-
-    .masjid-name {
-        font-size: 1.1rem;
-    }
-
-    .masjid-address {
-        font-size: 0.9rem;
-    }
-
-    /* Page Title */
-    .page-title {
-        font-size: 1.5rem;
-        margin: 1.5rem 0;
-    }
-}
-
-/* Animation Keyframes */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Touch Device Optimizations */
-@media (hover: none) {
-    .masjid-card:hover {
-        transform: none;
-    }
-
-    .submit-btn:active {
-        background-color: #e5a617;
-    }
-}
-
-/* Landscape Mode */
-@media screen and (max-height: 480px) and (orientation: landscape) {
-    .nav-links {
-        height: auto;
-        max-height: 90vh;
-        overflow-y: auto;
-    }
-
-    .form-container {
-        max-height: 85vh;
-        overflow-y: auto;
-    }
-}
-
-/* High-DPI Screens */
-@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
-    .logo img {
-        image-rendering: -webkit-optimize-contrast;
-    }
-}
-    </style>
 </head>
 <body>
         <!-- Spinner Start -->
@@ -250,21 +32,20 @@ main {
         <!-- Spinner End -->
 
     <header>
-        <div class="container-fluid fixed-top">
-            <div class="container">
-                <nav class="navbar navbar-light navbar-expand-lg py-3">
+            <nav class="navbar navbar-light navbar-expand-lg py-3 fixed-top  bg-white">
+                <div class="container ">
                     <a href="index.html" class="navbar-brand">
                         <img src="logo.png" alt="app_logo" width="50" height="50">
-                        <h1 class="mb-0">MY<span class="text-primary">Masjid</span> </h1>
+                        <h1 class="mb-0">MY<span class="text-primary">Masjid</span></h1>
                     </a>
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
                         <span class="fa fa-bars text-primary"></span>
                     </button>
-                    <div class="collapse navbar-collapse bg-white" id="navbarCollapse">
+                    <div class="collapse navbar-collapse" id="navbarCollapse">
                         <div class="navbar-nav ms-lg-auto mx-xl-auto">
-                            <a href="index.html" class="nav-item nav-link active">Home</a>
+                            <a href="index.html" class="nav-item nav-link">Home</a>
                             <a href="about.html" class="nav-item nav-link">About</a>
-                            <a href="select.php" class="nav-item nav-link">Select Masjid</a>
+                            <a href="select.php" class="nav-item nav-link  active">Select Masjid</a>
                             <a href="register.html" class="nav-item nav-link">Register Masjid</a>
                             <div class="nav-item dropdown">
                                 <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
@@ -279,29 +60,53 @@ main {
                         </div>
                         <a href="login.html" class="btn btn-primary py-2 px-4 d-none d-xl-inline-block">login</a>
                     </div>
-                </nav>
-            </div>
-        </div>
-    </header>
+                </div>
+            </nav>
+        </header>
 
     <main>
         <div class="container mt-5">
             <h2 class="mb-4 text-center">Select a Masjid</h2>
-            <div class="row">
+            
+            <!-- Search Bar -->
+            <div class="row mb-4">
+                <div class="col-md-8 mx-auto">
+                    <form id="masjidSearchForm" class="d-flex flex-wrap align-items-center justify-content-center gap-3">
+                        <input type="text" class="form-control" id="searchName" placeholder="Search by Masjid Name" style="max-width:220px;">
+                        <select class="form-control" id="searchCity" style="max-width:180px;">
+                            <option value="">Select City</option>
+                            <?php
+                            // Database connection for cities
+                            $host = "localhost";
+                            $user = "root";
+                            $password = "root";
+                            $dbname = "masjid_portal";
+                            $conn = new mysqli($host, $user, $password, $dbname);
+                            $cityResult = $conn->query("SELECT DISTINCT city FROM masjids ORDER BY city ASC");
+                            while($cityRow = $cityResult->fetch_assoc()) {
+                                echo '<option value="'.htmlspecialchars($cityRow['city']).'">'.htmlspecialchars($cityRow['city']).'</option>';
+                            }
+                            $conn->close();
+                            ?>
+                        </select>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Masjid Cards -->
+            <div class="row" id="masjidCards">
                 <?php
-                // Database connection
+                // Database connection for masjids
                 $host = "localhost";
                 $user = "root";
                 $password = "root";
                 $dbname = "masjid_portal";
-
                 $conn = new mysqli($host, $user, $password, $dbname);
 
                 if ($conn->connect_error) {
                     die("Connection failed: " . $conn->connect_error);
                 }
 
-                // Fetch all masjids
                 $sql = "SELECT id, masjid_name, street_address, city, state, logo_path FROM masjids";
                 $result = $conn->query($sql);
 
@@ -309,15 +114,13 @@ main {
                     while($row = $result->fetch_assoc()): ?>
                         <div class="col-md-4 mb-4">
                             <div class="card masjid-card">
-                                <img src="<?= htmlspecialchars($row['logo_path']) ?>" class="card-img-top logo-img p-3" alt="Masjid Logo">
-                                <div class="card-body">
-                                    <h5 class="card-title"><?= htmlspecialchars($row['masjid_name']) ?></h5>
-                                    <p class="card-text">
-                                        <?= htmlspecialchars($row['street_address']) ?><br>
-                                        <?= htmlspecialchars($row['city']) ?>, <?= htmlspecialchars($row['state']) ?>
-                                    </p>
-                                    <a href="timing_screen.php?id=<?= $row['id'] ?>" class="btn btn-primary btn-block">View Timings</a>
-                                </div>
+                                <img src="<?= htmlspecialchars($row['logo_path']) ?>" class="logo-img" alt="Masjid Logo">
+                                <h5 class="card-title"><?= htmlspecialchars($row['masjid_name']) ?></h5>
+                                <p class="card-text">
+                                    <?= htmlspecialchars($row['street_address']) ?><br>
+                                    <?= htmlspecialchars($row['city']) ?>, <?= htmlspecialchars($row['state']) ?>
+                                </p>
+                                <a href="timing_screen.php?id=<?= $row['id'] ?>" class="btn btn-primary btn-block">View Timings</a>
                             </div>
                         </div>
                     <?php endwhile;
@@ -449,6 +252,22 @@ main {
 
     <!-- Template Javascript -->
     <script src="js/main.js"></script>
+    <script>
+function filterMasjids() {
+    const name = document.getElementById('searchName').value.toLowerCase();
+    const city = document.getElementById('searchCity').value.toLowerCase();
+    document.querySelectorAll('#masjidCards .col-md-4').forEach(card => {
+        const cardName = card.querySelector('.card-title').textContent.toLowerCase();
+        const cardCity = card.querySelector('.card-text').textContent.toLowerCase();
+        let show = true;
+        if (name && !cardName.includes(name)) show = false;
+        if (city && !cardCity.includes(city)) show = false;
+        card.style.display = show ? '' : 'none';
+    });
+}
+document.getElementById('searchName').addEventListener('input', filterMasjids);
+document.getElementById('searchCity').addEventListener('change', filterMasjids);
+    </script>
 
 </body>
 

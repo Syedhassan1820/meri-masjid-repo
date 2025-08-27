@@ -1,9 +1,9 @@
 <?php
 $host = 'localhost';
-$port = '3307';
+
 $db   = 'masjid_portal';
-$user = 'root';
-$pass = 'root'; // or '' if no password
+$user = 'admin1';
+$password = 'merimasjid@786'; // or '' if no password
 $charset = 'utf8mb4';
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
@@ -13,7 +13,7 @@ $options = [
     PDO::ATTR_EMULATE_PREPARES   => false,
 ];
 try {
-     $pdo = new PDO($dsn, username: $user, $pass, $options);
+     $pdo = new PDO($dsn, $user, $password, $options);
 } catch (\PDOException $e) {
      throw new \PDOException($e->getMessage(), (int)$e->getCode());
 }

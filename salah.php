@@ -36,24 +36,28 @@ $timings = $stmt->fetchAll();
         <table class="table table-bordered">
             <thead>
                 <tr>
-                    <th>Prayer</th>
-                    <th>Azan Time</th>
-                    <th>Jamaat Time</th>
-                    <th>Tomorrow Time</th>
+                    <th>Namaz</th>
+                    <th>Azan</th>
+                    <th>Difference (min)</th>
+                    <th>Jamaat</th>
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($timings as $row): ?>
+                <?php foreach ($timings as $row): 
+                    $azan = strtotime($row['azan_time']);
+                    $diff = isset($row['diff']) ? intval($row['diff']) : 30; // default 30
+                    $jamaat = date('H:i', $azan + $diff * 60);
+                ?>
                 <tr>
                     <td><?= htmlspecialchars($row['prayer_name']) ?></td>
                     <td>
-                        <input type="time" name="timings[<?= $row['id'] ?>][azan_time]" value="<?= htmlspecialchars($row['azan_time']) ?>" class="form-control" required>
+                        <input type="time" name="timings[<?= $row['id'] ?>][azan_time]" value="<?= date('H:i', $azan) ?>" class="form-control" required>
                     </td>
                     <td>
-                        <input type="time" name="timings[<?= $row['id'] ?>][jamaat_time]" value="<?= htmlspecialchars($row['jamaat_time']) ?>" class="form-control" required>
+                        <input type="number" name="timings[<?= $row['id'] ?>][diff]" value="<?= $diff ?>" min="0" max="120" class="form-control" required>
                     </td>
                     <td>
-                        <input type="time" name="timings[<?= $row['id'] ?>][tomorrow_time]" value="<?= htmlspecialchars($row['tomorrow_time']) ?>" class="form-control" required>
+                        <input type="time" name="timings[<?= $row['id'] ?>][jamaat_time]" value="<?= $jamaat ?>" class="form-control" readonly>
                     </td>
                 </tr>
                 <?php endforeach; ?>
@@ -62,5 +66,18 @@ $timings = $stmt->fetchAll();
         <button type="submit" class="btn btn-primary">Update Timings</button>
     </form>
 </div>
+<script>
+document.querySelectorAll('input[name="diff[]"]').forEach((input, idx) => {
+    input.addEventListener('input', function() {
+        const azanInput = document.querySelectorAll('input[name="azan_time[]"]')[idx];
+        const jamaatInput = document.querySelectorAll('input[name="jamaat_time[]"]')[idx];
+        const azanTime = azanInput.value.split(':');
+        const azanDate = new Date();
+        azanDate.setHours(parseInt(azanTime[0]), parseInt(azanTime[1]), 0, 0);
+        azanDate.setMinutes(azanDate.getMinutes() + parseInt(this.value));
+        jamaatInput.value = azanDate.toTimeString().slice(0,5);
+    });
+});
+</script>
 </body>
 </html>
