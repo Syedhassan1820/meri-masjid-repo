@@ -174,10 +174,10 @@ foreach ($timings as $row) {
         }
 
         .fab {
-            width: 40px;
-            height: 40px;
+            width: 48px;
+            height: 48px;
             border-radius: 50%;
-            background: red;
+            background: #2e7d6d;
             position: fixed;
             bottom: 5%;
             right: 5%;
@@ -188,7 +188,8 @@ foreach ($timings as $row) {
         }
 
         .fab:hover {
-            transform: scale(1.1);
+            transform: scale(1.08);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.25);
         }
 
         .backdrop {

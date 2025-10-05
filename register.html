@@ -53,7 +53,7 @@
             <nav class="navbar navbar-light navbar-expand-lg py-3 fixed-top  bg-white">
                 <div class="container ">
                     <a href="index.html" class="navbar-brand">
-                        <img src="logo.png" alt="app_logo" width="50" height="50">
+                        <img src="img/logo.png" alt="app_logo" width="50" height="50">
                         <h1 class="mb-0">MY<span class="text-primary">Masjid</span></h1>
                     </a>
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
@@ -168,14 +168,20 @@
 
         <div class="form-group">
           <label for="email">Email</label>
-          <input
-            type="email"
-            class="form-control"
-            id="email"
-            name="email"
-            required
-            readonly
-          />
+          <div class="input-group">
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              name="email"
+              required
+            />
+            <button type="button" id="sendOtpBtn" class="btn btn-outline-primary">Send OTP</button>
+          </div>
+          <div id="otpRow" class="input-group mt-2" style="display:none;">
+            <input type="text" id="otpInput" class="form-control" placeholder="Enter OTP">
+            <button type="button" id="verifyOtpBtn" class="btn btn-primary">Verify OTP</button>
+          </div>
         </div>
 
         <div class="form-group">
@@ -489,6 +495,40 @@
           }
         });
       });
+
+      // OTP flow for registration
+      (function(){
+        const sendBtn = document.getElementById('sendOtpBtn');
+        const verifyBtn = document.getElementById('verifyOtpBtn');
+        const emailEl = document.getElementById('email');
+        const otpRow = document.getElementById('otpRow');
+        let verified = false;
+        if (sendBtn) {
+          sendBtn.addEventListener('click', async () => {
+            const email = emailEl.value.trim();
+            if (!email) return alert('Please enter email');
+            const res = await fetch('send_otp.php', { method: 'POST', body: new URLSearchParams({ email }) });
+            const data = await res.json();
+            if (data.status === 'success') { otpRow.style.display = ''; sendBtn.disabled = true; sendBtn.textContent = 'OTP sent'; }
+            else { alert(data.message || 'Failed to send OTP'); }
+          });
+        }
+        if (verifyBtn) {
+          verifyBtn.addEventListener('click', async () => {
+            const otp = document.getElementById('otpInput').value.trim();
+            const res = await fetch('verify_otp.php', { method: 'POST', body: new URLSearchParams({ otp }) });
+            const data = await res.json();
+            if (data.status === 'success') { verified = true; verifyBtn.textContent = 'Verified'; verifyBtn.classList.remove('btn-primary'); verifyBtn.classList.add('btn-success'); }
+            else { alert(data.message || 'Invalid OTP'); }
+          });
+        }
+        const form = document.getElementById('registerForm');
+        if (form) {
+          form.addEventListener('submit', (e) => {
+            if (!verified) { e.preventDefault(); alert('Please verify OTP first.'); }
+          });
+        }
+      })();
 
       // calling the apis for the coyntries data
       $(document).ready(function () {

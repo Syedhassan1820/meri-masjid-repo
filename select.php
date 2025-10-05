@@ -35,7 +35,7 @@
             <nav class="navbar navbar-light navbar-expand-lg py-3 fixed-top  bg-white">
                 <div class="container ">
                     <a href="index.html" class="navbar-brand">
-                        <img src="logo.png" alt="app_logo" width="50" height="50">
+<img src="img/logo.png" alt="app_logo" width="50" height="50">
                         <h1 class="mb-0">MY<span class="text-primary">Masjid</span></h1>
                     </a>
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">

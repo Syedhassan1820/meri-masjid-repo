@@ -44,7 +44,7 @@ if (!$masjid) {
         <!-- Sidebar -->
         <div id="sidebar-wrapper" class="bg-dark">
             <div class="sidebar-heading d-flex align-items-center text-light p-3">
-                <img src="logo.png" alt="Logo" id="sidebar-logo" class="mr-2" style="width:32px;">
+<img src="img/logo.png" alt="Logo" id="sidebar-logo" class="mr-2" style="width:32px;">
                 <span id="sidebar-title">MY MASJID</span>
             </div>
             <div class="list-group list-group-flush">
@@ -71,7 +71,7 @@ if (!$masjid) {
 
         <!-- Page Content -->
         <div id="page-content-wrapper">
-            <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+<nav class="navbar navbar-expand-lg navbar-light border-bottom shadow-sm" style="background:#fff;">
                 <button class="btn btn-primary" id="menu-toggle">
                     <i class="fas fa-bars"></i>
                 </button>

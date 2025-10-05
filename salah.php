@@ -28,12 +28,19 @@ $timings = $stmt->fetchAll();
 <head>
     <title>Edit Salah Timings</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link href="css/style.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
 </head>
 <body>
-<div class="container mt-4">
-    <h2>Edit Salah & Jumah Timings</h2>
+<div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <a href="dashboard.php" class="btn btn-outline-primary"><i class="fas fa-arrow-left me-2"></i>Back to Dashboard</a>
+        <h2 class="mb-0">Edit Salah & Jumah Timings</h2>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-body">
     <form method="post">
-        <table class="table table-bordered">
+        <table class="table table-striped table-hover align-middle">
             <thead>
                 <tr>
                     <th>Namaz</th>
@@ -63,8 +70,12 @@ $timings = $stmt->fetchAll();
                 <?php endforeach; ?>
             </tbody>
         </table>
-        <button type="submit" class="btn btn-primary">Update Timings</button>
+        <div class="text-end">
+            <button type="submit" class="btn btn-primary">Update Timings</button>
+        </div>
     </form>
+      </div>
+    </div>
 </div>
 <script>
 document.querySelectorAll('input[name="diff[]"]').forEach((input, idx) => {
