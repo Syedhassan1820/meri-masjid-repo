@@ -59,7 +59,7 @@ foreach ($timings as $row) {
             background: #bac0c9;
             display: flex;
             justify-content: center;
-            padding: 20px;
+            padding: 24px 20px 20px 20px; /* more top space */
         }
 
         .container {
@@ -80,7 +80,7 @@ foreach ($timings as $row) {
             display: flex;
             align-items: center;
             gap: 20px;
-            margin-bottom: 20px;
+            margin: 8px 0 20px 0; /* add a little top margin */
             position: relative;
             box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
             /* background-color: #ccbfbfff; */
@@ -128,6 +128,7 @@ foreach ($timings as $row) {
             position: relative;
             left: -5%;
             top: -3%;
+            overflow-x: auto; /* prevent overflow */
         }
 
         table {
@@ -136,6 +137,7 @@ foreach ($timings as $row) {
             box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.2);
             border-radius: 10px;
             overflow: hidden;
+            table-layout: fixed; /* stop overflow */
         }
 
         thead {
@@ -145,8 +147,9 @@ foreach ($timings as $row) {
         }
 
         thead th {
-            font-size: 1.5em;
+            font-size: clamp(1rem, 2.2vw, 1.5em);
             padding: 10px;
+            white-space: nowrap;
         }
 
         tbody td {
@@ -154,6 +157,9 @@ foreach ($timings as $row) {
             text-align: center;
             padding: 10px;
             border-bottom: 1px solid #aca4a4;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         tbody tr:last-child td {
@@ -177,19 +183,21 @@ foreach ($timings as $row) {
             width: 48px;
             height: 48px;
             border-radius: 50%;
-            background: #2e7d6d;
+            background: #ff6a00; /* orange */
+            color:#fff;
             position: fixed;
             bottom: 5%;
             right: 5%;
             border: none;
             cursor: pointer;
             z-index: 1000;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+            display:flex;align-items:center;justify-content:center;font-size:18px;
         }
 
         .fab:hover {
             transform: scale(1.08);
-            box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+            box-shadow: 0 10px 18px rgba(0,0,0,0.3);
         }
 
         .backdrop {
@@ -216,20 +224,21 @@ foreach ($timings as $row) {
             top: 50%;
             left: 50%;
             transform: translate(-150%, -50%);
-            width: 800px;
-            min-height: 500px;
+            width: 720px;
+            min-height: 420px;
             background: #fff;
-            border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
             z-index: 1002;
-            padding: 20px;
+            padding: 24px;
             opacity: 0;
             visibility: hidden;
             transition: transform 0.3s, opacity 0.3s, visibility 0.3s;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            align-items: stretch;
+            justify-content: flex-start;
+            gap: 16px;
         }
 
         .floating-screen.active {
@@ -319,7 +328,7 @@ foreach ($timings as $row) {
     </style>
 </head>
 
-<body>
+<body class="no-navbar">
     <div class="container">
         <div class="left-panel">
             <div class="logo-name">
@@ -366,17 +375,43 @@ foreach ($timings as $row) {
                 </table>
             </div>
         </div>
-        <div class="right-panel"></div>
+        <div class="right-panel">
+            <div id="next-event-card" style="background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;box-shadow:0 8px 18px rgba(0,0,0,0.06);">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <i class="fas fa-bell" style="color:#2e7d6d;font-size:20px;"></i>
+                    <div>
+                        <div style="font-weight:800;color:#1f2937;">Next event</div>
+                        <div id="next-event-name" style="color:#6b7280;font-size:13px;">Loading...</div>
+                    </div>
+                </div>
+                <div id="next-event-countdown" style="font-size:28px;font-weight:800;margin-top:10px;color:#111827;">--:--:--</div>
+            </div>
+            <div style="margin-top:16px;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;box-shadow:0 8px 18px rgba(0,0,0,0.06);">
+                <div style="font-weight:800;color:#1f2937;margin-bottom:8px;">Upcoming today</div>
+                <ul id="upcoming-list" style="list-style:none;padding-left:0;margin:0;display:flex;flex-direction:column;gap:8px;"></ul>
+            </div>
+        </div>
     </div>
 
-    <button class="fab" id="switch-screen"></button>
+    <button class="fab" id="switch-screen" aria-label="Switch screen"><i class="fas fa-exchange-alt"></i></button>
     <div class="backdrop" id="backdrop"></div>
-    <div class="floating-screen" id="floating-screen">
-        <button class="close-btn" id="close-btn">&times;</button>
+    <div class="floating-screen" id="floating-screen" role="dialog" aria-modal="true" aria-labelledby="switch2Title">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+                <div id="switch2Title" style="font-weight:800;font-size:20px;color:#1f2937;">Switch timing screen</div>
+                <div style="color:#6b7280;font-size:13px;">Choose a layout</div>
+            </div>
+            <button class="close-btn" id="close-btn" aria-label="Close">&times;</button>
+        </div>
         <div class="content-container">
-            <div class="content-div"><a href="time_screen-2.php" style="color:white;text-decoration:none;">Go to Time
-                    Screen</a></div>
-            <div class="content-div"><a href="#" style="color:white;text-decoration:none;">Another Option</a></div>
+            <div class="content-div" style="background:#f7faf9;border:1px solid #e5e7eb;color:#1f2937;">
+                <i class="fas fa-clock" style="font-size:26px;color:#2e7d6d;"></i>
+                <a href="timing_screen.php?id=<?= $masjidId ?>" style="color:#1f2937;text-decoration:none;font-weight:700;">Go to Screen 1</a>
+            </div>
+            <div class="content-div" style="background:#f7faf9;border:1px solid #e5e7eb;color:#1f2937;">
+                <i class="fas fa-th-large" style="font-size:26px;color:#2e7d6d;"></i>
+                <a href="time_screen-2.php?id=<?= $masjidId ?>" style="color:#1f2937;text-decoration:none;font-weight:700;">Stay on Screen 2</a>
+            </div>
         </div>
     </div>
 
@@ -438,12 +473,33 @@ foreach ($timings as $row) {
                 
                 document.getElementById("countdown-timer").innerHTML = display;
                 document.getElementById("countdown-time").innerHTML = timeStr;
+                // update right panel
+                document.getElementById('next-event-name').textContent = events[eventIndex].name;
+                document.getElementById('next-event-countdown').textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+                buildUpcomingList();
                 if (distance < 0) {
                     clearInterval(countdownInterval);
                     document.getElementById("countdown-timer").innerHTML = events[eventIndex].name + " has started!";
                     setTimeout(() => { eventIndex = (eventIndex + 1) % events.length; startCountdown(); }, 5000);
                 }
             }, 1000);
+        }
+
+        function buildUpcomingList(){
+            const ul = document.getElementById('upcoming-list');
+            if(!ul) return;
+            ul.innerHTML = '';
+            const now = new Date();
+            const items = events
+                .map((e,idx)=>({idx, e, date:getEventDate(e.time)}))
+                .filter(x=>x.date>now)
+                .slice(0,4);
+            items.forEach(x=>{
+                const li = document.createElement('li');
+                li.style.display='flex'; li.style.justifyContent='space-between'; li.style.alignItems='center';
+                li.innerHTML = `<span style="color:#374151;">${x.e.name}</span><span style="font-weight:700;">${x.e.time.substring(0,5)}</span>`;
+                ul.appendChild(li);
+            });
         }
 
         // Prayer Labels Highlight

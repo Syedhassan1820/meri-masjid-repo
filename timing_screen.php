@@ -89,6 +89,7 @@ function convertTo24Hour($prayer, $time) {
             margin-left: 70%;
             transform: translate(-50%, 0);
             font-family: "Alkatra", system-ui;
+            background-color: #61f385ff; /* temp */
         }
 
         .clock {
@@ -282,7 +283,7 @@ function convertTo24Hour($prayer, $time) {
         }
 
         .logo-name {
-            /* background-color: red; */
+            background-color: red;
             width: 500px;
             height: 150px;
             display: flex;
@@ -295,20 +296,21 @@ function convertTo24Hour($prayer, $time) {
             width: 100px;
             height: 100px;
             border-radius: 50%;
-            /* background-color: #da4545ff; */
+            background-color: #45d5daff;
             display: flex;
             justify-content: center;
             align-items: center;
             box-shadow: 0.1px 0.1px 10px rgba(0, 0, 0, 0.3);
 
-            img {
+
+        }
+
+        .logo .logo-img {
                 width: 85%;
                 height: 85%;
                 border-radius: 50%;
-                position: relative;
 
             }
-        }
 
         .mosque-info {
             display: flex;
@@ -323,7 +325,7 @@ function convertTo24Hour($prayer, $time) {
     </style>
 </head>
 
-<body>
+<body class="no-navbar">
     
     <div class="container">
         <div class="clock-container">
@@ -557,17 +559,31 @@ function convertTo24Hour($prayer, $time) {
     </script>
 
 
-<button class="fab" id="switch-screen"></button>
+<button class="fab" id="switch-screen" aria-label="Switch timing screen"><i class="fas fa-exchange-alt"></i></button>
 
     <!-- Backdrop -->
     <div class="backdrop" id="backdrop"></div>
 
     <!-- Floating Screen -->
-    <div class="floating-screen" id="floating-screen">
-        <button class="close-btn" id="close-btn">&times;</button>
+    <div class="floating-screen" id="floating-screen" role="dialog" aria-modal="true" aria-labelledby="switchTitle">
+        <div class="switch-header">
+            <div>
+                <div id="switchTitle" class="switch-title">Switch timing screen</div>
+                <div class="switch-sub">Choose a layout</div>
+            </div>
+            <button class="close-btn" id="close-btn" aria-label="Close">&times;</button>
+        </div>
         <div class="content-container">
-            <div class="content-div"><a href="time_screen-2.php">Go to Time Screen</a></div>
-            <div class="content-div"><a href=""></a></div>
+            <div class="content-card">
+                <div class="icon"><i class="fas fa-th-large"></i></div>
+                <div>Modern timetable (Screen 2)</div>
+                <a href="time_screen-2.php?id=<?= $masjidId ?>">Go to Screen 2</a>
+            </div>
+            <div class="content-card">
+                <div class="icon"><i class="fas fa-clock"></i></div>
+                <div>Classic analog + table</div>
+                <a href="timing_screen.php?id=<?= $masjidId ?>">Stay on Screen 1</a>
+            </div>
         </div>
     </div>
     

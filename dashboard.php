@@ -28,8 +28,10 @@ if (!$masjid) {
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <style>
-        /* Responsive sidebar toggle */
+        /* Sidebar behavior: icons-only by default; expand to show labels */
         #sidebar-wrapper.expanded { width: 220px; }
+        #sidebar-wrapper .list-group-item span { display: none; }
+        #sidebar-wrapper.expanded .list-group-item span { display: inline; }
         @media (max-width: 768px) {
             #sidebar-wrapper { width: 0; overflow: hidden; }
             #sidebar-wrapper.expanded { width: 220px; }
@@ -39,7 +41,7 @@ if (!$masjid) {
         .img-thumbnail { object-fit: cover; }
     </style>
 </head>
-<body>
+<body class="dashboard-page">
     <div class="d-flex" id="wrapper">
         <!-- Sidebar -->
         <div id="sidebar-wrapper" class="bg-dark">
@@ -57,7 +59,7 @@ if (!$masjid) {
                 <a href="#" class="list-group-item list-group-item-action bg-dark text-light">
                     <i class="fas fa-tv"></i> <span> Screen Settings</span>
                 </a>
-                <a href="#" class="list-group-item list-group-item-action bg-dark text-light">
+                <a href="messages.php" class="list-group-item list-group-item-action bg-dark text-light">
                     <i class="fas fa-envelope"></i> <span>Messages</span>
                 </a>
                 <a href="#" class="list-group-item list-group-item-action bg-dark text-light">
@@ -72,8 +74,8 @@ if (!$masjid) {
         <!-- Page Content -->
         <div id="page-content-wrapper">
 <nav class="navbar navbar-expand-lg navbar-light border-bottom shadow-sm" style="background:#fff;">
-                <button class="btn btn-primary" id="menu-toggle">
-                    <i class="fas fa-bars"></i>
+                <button class="btn btn-primary" id="menu-toggle" title="Expand sidebar">
+                    <i class="fas fa-ellipsis-h"></i>
                 </button>
                 <div class="navbar-brand ml-3"><?php echo htmlspecialchars($masjid['masjid_name']); ?></div>
                 <!-- Dropdown for Email/Profile -->
@@ -94,7 +96,7 @@ if (!$masjid) {
                 <h1 class="mt-4">Edit Masjid</h1>
                 <div id="msg"></div>
                 <!-- Masjid Form -->
-                <form id="masjidForm" enctype="multipart/form-data" novalidate>
+<form id="masjidForm" class="mm-form" enctype="multipart/form-data" novalidate>
                     <div class="form-row">
                         <div class="form-group col-md-6">
                             <label for="masjidName">Masjid Name</label>

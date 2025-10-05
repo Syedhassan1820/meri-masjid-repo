@@ -11,8 +11,18 @@ $masjid_id = $_SESSION['masjid_id'];
 // Handle update
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($_POST['timings'] as $id => $row) {
-        $stmt = $pdo->prepare("UPDATE masjid_timings SET azan_time=?, jamaat_time=?, tomorrow_time=? WHERE id=? AND masjid_id=?");
-        $stmt->execute([$row['azan_time'], $row['jamaat_time'], $row['tomorrow_time'], $id, $masjid_id]);
+        // Compute jamaat server-side as a safety net if diff is provided
+        $azan = $row['azan_time'];
+        if (isset($row['diff']) && $row['diff'] !== '') {
+            [$h,$m] = array_map('intval', explode(':', $azan));
+            $base = mktime($h,$m,0);
+            $jamaat_time = date('H:i', $base + (intval($row['diff']) * 60));
+        } else {
+            $jamaat_time = $row['jamaat_time'] ?? $azan;
+        }
+        // Only update azan_time and jamaat_time; keep tomorrow_time unchanged
+        $stmt = $pdo->prepare("UPDATE masjid_timings SET azan_time=?, jamaat_time=? WHERE id=? AND masjid_id=?");
+        $stmt->execute([$azan, $jamaat_time, $id, $masjid_id]);
     }
     header("Location: timing_screen.php?id=$masjid_id");
     exit;
@@ -52,19 +62,22 @@ $timings = $stmt->fetchAll();
             <tbody>
                 <?php foreach ($timings as $row): 
                     $azan = strtotime($row['azan_time']);
-                    $diff = isset($row['diff']) ? intval($row['diff']) : 30; // default 30
-                    $jamaat = date('H:i', $azan + $diff * 60);
+                    // Use the stored jamaat_time to back-calc a diff for display
+                    $jamaatStored = strtotime($row['jamaat_time']);
+                    $diff = intval(($jamaatStored - $azan) / 60);
+                    if ($diff < 0) { $diff = 0; }
+                    $jamaat = date('H:i', $jamaatStored);
                 ?>
-                <tr>
+                <tr data-rowid="<?= $row['id'] ?>">
                     <td><?= htmlspecialchars($row['prayer_name']) ?></td>
                     <td>
-                        <input type="time" name="timings[<?= $row['id'] ?>][azan_time]" value="<?= date('H:i', $azan) ?>" class="form-control" required>
+                        <input type="time" name="timings[<?= $row['id'] ?>][azan_time]" value="<?= date('H:i', $azan) ?>" class="form-control azan-input" data-rowid="<?= $row['id'] ?>" required>
                     </td>
                     <td>
-                        <input type="number" name="timings[<?= $row['id'] ?>][diff]" value="<?= $diff ?>" min="0" max="120" class="form-control" required>
+                        <input type="number" name="timings[<?= $row['id'] ?>][diff]" value="<?= $diff ?>" min="0" max="180" class="form-control diff-input" data-rowid="<?= $row['id'] ?>" required>
                     </td>
                     <td>
-                        <input type="time" name="timings[<?= $row['id'] ?>][jamaat_time]" value="<?= $jamaat ?>" class="form-control" readonly>
+                        <input type="time" name="timings[<?= $row['id'] ?>][jamaat_time]" value="<?= $jamaat ?>" class="form-control jamaat-input" data-rowid="<?= $row['id'] ?>" readonly>
                     </td>
                 </tr>
                 <?php endforeach; ?>
@@ -78,17 +91,31 @@ $timings = $stmt->fetchAll();
     </div>
 </div>
 <script>
-document.querySelectorAll('input[name="diff[]"]').forEach((input, idx) => {
-    input.addEventListener('input', function() {
-        const azanInput = document.querySelectorAll('input[name="azan_time[]"]')[idx];
-        const jamaatInput = document.querySelectorAll('input[name="jamaat_time[]"]')[idx];
-        const azanTime = azanInput.value.split(':');
-        const azanDate = new Date();
-        azanDate.setHours(parseInt(azanTime[0]), parseInt(azanTime[1]), 0, 0);
-        azanDate.setMinutes(azanDate.getMinutes() + parseInt(this.value));
-        jamaatInput.value = azanDate.toTimeString().slice(0,5);
-    });
-});
+(function(){
+  function calcJamaat(azanStr, diffMin){
+    if(!azanStr) return '';
+    const [h,m] = azanStr.split(':').map(Number);
+    const d = new Date();
+    d.setHours(h||0, m||0, 0, 0);
+    d.setMinutes(d.getMinutes() + (parseInt(diffMin||0)));
+    const hh = String(d.getHours()).padStart(2,'0');
+    const mm = String(d.getMinutes()).padStart(2,'0');
+    return `${hh}:${mm}`;
+  }
+
+  function wireRow(rowId){
+    const az = document.querySelector(`.azan-input[data-rowid="${rowId}"]`);
+    const df = document.querySelector(`.diff-input[data-rowid="${rowId}"]`);
+    const jm = document.querySelector(`.jamaat-input[data-rowid="${rowId}"]`);
+    if(!az || !df || !jm) return;
+    const update = ()=>{ jm.value = calcJamaat(az.value, df.value); };
+    az.addEventListener('change', update);
+    az.addEventListener('input', update);
+    df.addEventListener('input', update);
+  }
+
+  document.querySelectorAll('tr[data-rowid]').forEach(tr=>wireRow(tr.getAttribute('data-rowid')));
+})();
 </script>
 </body>
 </html>

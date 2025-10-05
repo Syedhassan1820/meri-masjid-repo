@@ -9,6 +9,10 @@
   --mm-text: #1f2d2a;            /* deep ink */
   --mm-muted: #6b7d76;           /* muted gray-green */
   --mm-border: #dfe7e3;          /* soft border */
+  /* Bootstrap var overrides to ensure theme consistency */
+  --bs-primary: #2e7d6d;
+  --bs-dark: #1f2d2a;
+  --bs-light: #f8f9fa;
 }
 
 html { scroll-behavior: smooth; }
@@ -80,8 +84,8 @@ a, .btn, .card, .navbar, .form-control, .table, .dropdown-menu {
 .table-striped tbody tr:nth-of-type(odd) { background: #f9fcfb; }
 
 /* Back to top button */
-.back-to-top { background: var(--mm-accent-gold); }
-.back-to-top:hover { background: #b9911f; }
+.back-to-top { background: var(--mm-primary); }
+.back-to-top:hover { background: var(--mm-primary-700); }
 
 /* Snackbars (merged) */
 #snackbar, #greensnackbar {
@@ -164,14 +168,14 @@ a, .btn, .card, .navbar, .form-control, .table, .dropdown-menu {
     justify-content: center;
     transition: 0.5s;
     z-index: 99;
-    background: #f4b41a;
+    background: var(--mm-primary);
     color: #fff;
     border-radius: 50%;
     font-size: 1.5rem;
 }
 
 .back-to-top:hover {
-    background: #e5a617;
+    background: var(--mm-primary-700);
     color: #fff;
 }
 
@@ -203,24 +207,24 @@ h4, h5, h6, .h4, .h5, .h6 {
 }
 
 .btn-primary {
-    background: #f4b41a;
+    background: var(--mm-primary);
     color: #fff;
     border: none;
 }
 
 .btn-primary:hover {
-    background: #e5a617;
+    background: var(--mm-primary-700);
     color: #fff;
 }
 
 .btn-secondary {
     background: #fff;
-    color: #f4b41a;
-    border: 2px solid #f4b41a;
+    color: var(--mm-primary);
+    border: 2px solid var(--mm-primary);
 }
 
 .btn-secondary:hover {
-    background: #f4b41a;
+    background: var(--mm-primary);
     color: #fff;
 }
 
@@ -307,11 +311,11 @@ a.navbar-brand img{
 
 .navbar .navbar-nav .nav-link.active,
 .navbar .navbar-nav .nav-link:hover {
-    color: #f4b41a;
+    color: var(--mm-primary);
 }
 
 .navbar .btn-primary {
-    background: #f4b41a;
+    background: var(--mm-primary);
     border: none;
     color: #fff;
     font-weight: 600;
@@ -321,7 +325,7 @@ a.navbar-brand img{
 }
 
 .navbar .btn-primary:hover {
-    background: #e5a617;
+    background: var(--mm-primary-700);
     color: #fff;
 }
 
@@ -417,18 +421,18 @@ a.navbar-brand img{
 }
 
 .activities .activities-item:hover {
-    background: var(--bs-primary) !important;
-    color: var(--bs-dark) !important;
+    background: var(--mm-primary) !important;
+    color: var(--bs-light) !important;
 }
 
 .activities .activities-item:hover a {
-    background: var(--bs-light) !important;
-    color: var(--bs-dark) !important;
+    background: #ffffff !important;
+    color: var(--mm-primary) !important;
 }
 
 .activities .activities-item:hover a:hover {
-    background: var(--bs-dark) !important;
-    color: var(--bs-primary) !important;
+    background: var(--mm-primary-700) !important;
+    color: #fff !important;
 }
 /*** Activities End ***/
 
@@ -557,7 +561,7 @@ ul {
 
 .team .team-item:hover .team-content {
     opacity: 1;
-    background: rgba(241, 193, 82, .7);
+    background: rgba(46, 125, 109, .25);
 }
 /*** Team End ***/
 
@@ -648,7 +652,7 @@ ul {
 
 .footer .footer-item a:hover,
 .footer .footer-item a i:hover {
-    color: #f4b41a;
+    color: var(--mm-primary);
 }
 
 .footer .border-top,
@@ -670,6 +674,10 @@ body {
     font-family: 'Open Sans', Arial, sans-serif;
     background: #f8f8f8;
 }
+/* Pages without fixed navbar (timing screens, dashboard) */
+body.no-navbar, body.dashboard-page {
+    padding-top: 0 !important;
+}
 
 /* Form Container */
 .form-container {
@@ -690,15 +698,18 @@ body {
     color: #333;
 }
 
-.form-group input,
-.form-group select,
+/* Normalized controls */
+.mm-form .form-control,
+.mm-form .form-select,
 .form-control,
+.form-select,
 .form-control-file {
     padding: 0.75rem;
     border: 1px solid #ddd;
-    border-radius: 4px;
+    border-radius: 8px;
     font-size: 1rem;
     background: #fafafa;
+    min-height: 44px;
 }
 
 .form-group input:focus,
@@ -734,7 +745,7 @@ border-color: var(--mm-primary);
 
 .submit-btn:hover,
 .btn-primary:hover {
-    background-color: #e5a617;
+    background-color: var(--mm-primary-700);
 }
 
 .form-links {
@@ -742,7 +753,7 @@ border-color: var(--mm-primary);
 }
 
 .forgot-password {
-    color: #f4b41a;
+    color: var(--mm-primary);
     text-decoration: none;
 }
 

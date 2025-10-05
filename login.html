@@ -26,11 +26,7 @@
         <!-- Template Stylesheet -->
         <link href="css/style.css" rel="stylesheet">
     <style>
-    width: 100%;
-    height: 200px;
-    object-fit: cover;
-}
-
+/* page-specific minor styles */
 .masjid-info {
     padding: 1.5rem;
 }
@@ -261,8 +257,8 @@ footer {
         transform: none;
     }
 
-    .submit-btn:active {
-        background-color: #e5a617;
+.submit-btn:active {
+        background-color: var(--mm-primary-700);
     }
 }
 
@@ -323,12 +319,12 @@ footer {
         </header>
 
     <main class="form-container">
-        <form id="loginForm" class="login-form">
+        <form id="loginForm" class="login-form mm-form">
             <h2>Login to Your Masjid</h2>
             
             <div class="form-group">
                 <label for="loginEmail">Email</label>
-                <input type="email" id="loginEmail" name="loginEmail" required>
+                <input type="email" class="form-control" id="loginEmail" name="loginEmail" required>
             </div>
 
             <div class="form-group" style="position:relative;">
