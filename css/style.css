@@ -628,17 +628,12 @@ ul {
 }
 
 .footer .footer-item a.btn {
-    background: #f4b41a;
+    background: var(--mm-primary);
     color: #fff;
     border-radius: 15px;
     padding: 8px 24px;
-    font-weight: 600;
 }
-
-.footer .footer-item a.btn:hover {
-    background: #e5a617;
-    color: #fff;
-}
+.footer .footer-item a.btn:hover { background: var(--mm-primary-700); }
 
 .footer .footer-item p,
 .footer .footer-item .text-secondary {
@@ -708,7 +703,7 @@ body {
 
 .form-group input:focus,
 .form-group select:focus {
-    border-color: #f4b41a;
+border-color: var(--mm-primary);
     outline: none;
 }
 
@@ -726,7 +721,7 @@ body {
 
 .submit-btn,
 .btn-primary {
-    background-color: #f4b41a;
+    background-color: var(--mm-primary);
     color: #fff;
     padding: 1rem;
     border: none;
