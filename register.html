@@ -176,6 +176,7 @@
             id="email"
             name="email"
             required
+            readonly
           />
         </div>
 
@@ -618,6 +619,13 @@
             .catch((err) => console.error("Error fetching cities:", err));
         });
       });
+
+      const params = new URLSearchParams(window.location.search);
+      const email_set = params.get('email_set');
+      
+      if (email_set) {
+          document.getElementById('email').value = email_set;
+      }
     </script>
   </body>
 </html>

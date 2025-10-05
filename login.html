@@ -539,10 +539,10 @@ document.addEventListener('DOMContentLoaded', () => {
             method: 'POST',
             body: formData
         });
-
+        console.log(`The type of the response is ${typeof response}`);
         const result = await response.text();
-
-        if (result.trim() === 'success') {
+        console.log(`The type of the response is ${typeof result}`);
+        if (response.status === 200) {
             window.location.href = 'dashboard.php';
         } else {
             // Show error message in the page

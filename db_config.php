@@ -2,8 +2,8 @@
 $host = 'localhost';
 
 $db   = 'masjid_portal';
-$user = 'admin1';
-$password = 'merimasjid@786'; // or '' if no password
+$user = 'root';
+$password = 'root'; // or '' if no password
 $charset = 'utf8mb4';
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";

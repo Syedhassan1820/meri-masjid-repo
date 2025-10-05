@@ -54,9 +54,6 @@ if (!$masjid) {
                 <a href="salah.php" class="list-group-item list-group-item-action bg-dark text-light">
     <i class="fas fa-praying-hands"></i> <span>Salah</span>
 </a>
-                <a href="iqamah.html" class="list-group-item list-group-item-action bg-dark text-light">
-                    <i class="fas fa-clock"></i> <span>Iqamah & Jumah</span>
-                </a>
                 <a href="#" class="list-group-item list-group-item-action bg-dark text-light">
                     <i class="fas fa-tv"></i> <span> Screen Settings</span>
                 </a>

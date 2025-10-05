@@ -1,23 +1,3 @@
-const secondHand = document.getElementById('second-hand');
-const minuteHand = document.getElementById('minute-hand');
-const hourHand = document.getElementById('hour-hand');
-
-function clockTick() {
-    const date = new Date();
-    const seconds = date.getSeconds() / 60;
-    const minutes = (seconds + date.getMinutes()) / 60;
-    const hours = (minutes + date.getHours()) / 12;
-
-    rotateClockHand(secondHand, seconds);
-    rotateClockHand(minuteHand, minutes);
-    rotateClockHand(hourHand, hours);
-}
-function rotateClockHand(element, rotation){
-    element.style.setProperty('--rotate', rotation * 360); 
-}
-
-setInterval(clockTick, 1000);
-
 // Function to update clock and date
 function updateClock() {
     let now = new Date();
@@ -33,31 +13,29 @@ function updateClock() {
 
     document.getElementById('time').textContent = timeString;
 
-    // Islamic Date (Static for example)
-    let islamicDate = "20 Muharram (1) 1446";
-    // Gregorian Date
     let dateString = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
-    document.getElementById('date').innerHTML = islamicDate + "<br>" + dateString;
+    document.getElementById('date').innerHTML = dateString;
 }
 
 // Update the clock every second
 setInterval(updateClock, 1000);
 
-let events = [
-    { name: "Fajr Azan", time: "4:45:00" },
-    { name: "Fajr Jamaat", time: "5:15:00" },
-    { name: "Zuhr Azan", time: "13:00:00" },
-    { name: "Zuhr Jamaat", time: "13:30:00" },
-    { name: "Asr Azan", time: "17:30:00" },
-    { name: "Asr Jamaat", time: "18:10:00" },
-    { name: "Maghrib Azan", time: "19:00:00" },
-    { name: "Maghrib Jamaat", time: "19:03:00" },
-    { name: "Isha Azan", time: "20:20:00" },
-    { name: "Isha Jamaat", time: "20:40:00" }
-];
+// let events = [
+//     0: { name: "Fajr Azan", time: "4:45:00" },
+//     1: { name: "Fajr Jamaat", time: "5:15:00" },
+//     2: { name: "Zuhr Azan", time: "13:00:00" },
+//     3: { name: "Zuhr Jamaat", time: "13:30:00" },
+//     4: { name: "Asr Azan", time: "17:30:00" },
+//     5: { name: "Asr Jamaat", time: "18:10:00" },
+//     6: { name: "Maghrib Azan", time: "19:00:00" },
+//     7: { name: "Maghrib Jamaat", time: "19:03:00" },
+//     8: { name: "Isha Azan", time: "20:20:00" },
+//     9: { name: "Isha Jamaat", time: "20:40:00" }
+// ];
 
-let eventIndex = 0;
+console.log(events)
+let eventIndex = 2;
 let countdownInterval;
 
     function updateTableForFriday() {
@@ -71,49 +49,68 @@ let countdownInterval;
                     <td>Fajr</td>
                     <td>4:45</td>
                     <td>5:15</td>
-                    <td>4:45</td>
                 </tr>
                 <tr>
                     <td>Jumah</td>
                     <td>1:00</td>
                     <td>2:00</td>
-                    <td>1:00</td>
                 </tr>
                 <tr>
                     <td>Asr</td>
                     <td>5:30</td>
                     <td>6:10</td>
-                    <td>5:30</td>
                 </tr>
                 <tr>
                     <td>Maghrib</td>
                     <td>7:00</td>
                     <td>7:03</td>
-                    <td>7:00</td>
                 </tr>
                 <tr>
                     <td>Isha</td>
                     <td>8:20</td>
                     <td>8:40</td>
-                    <td>8:20</td>
                 </tr>
                 <tr>
                     <td>Shurooq</td>
                     <td>6:05</td>
                     <td>-</td>
-                    <td>6:05</td>
                 </tr>
             `;
         }
     }
 
+//     function getEventDate(timeStr) {
+//     const now = new Date();
+//     let [h, m, s] = timeStr.split(':').map(Number);
+//     return new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, s);
+// }
+
+function getEventDate(timeStr) {
+    const now = new Date();
+    let [h, m, s] = timeStr.split(':').map(Number);
+
+    let eventDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, s);
+
+    // If this event is already past today, schedule for tomorrow
+    if (eventDate <= now) {
+        eventDate.setDate(eventDate.getDate());
+    }
+
+    return eventDate;
+}
+
+let eventTime = getEventDate(events[eventIndex].time);
+
+
+
     function getNextEventIndex() {
         let now = new Date();
         for (let i = 0; i < events.length; i++) {
-            let eventTime = new Date();
-            let [hours, minutes, seconds] = events[i].time.split(':');
-            eventTime.setHours(hours, minutes, seconds);
-    
+            let eventTime = getEventDate(events[i].time);
+            // console.log("Now:", now);
+            // console.log("Checking event:", eventTime);
+            console.log(i)
+            console.log("Event:", events[i].name, eventTime, "Now:", now);      
             if (eventTime > now) {
                 return i;
             }
@@ -123,10 +120,8 @@ let countdownInterval;
 
     function startCountdown() {
         clearInterval(countdownInterval);
-    
-    let eventTime = new Date();
-    let [hours, minutes, seconds] = events[eventIndex].time.split(':');
-    eventTime.setHours(hours, minutes, seconds);
+
+    let eventTime = getEventDate(events[eventIndex].time);
 
     countdownInterval = setInterval(function() {
         let now = new Date().getTime();
@@ -139,9 +134,11 @@ let countdownInterval;
 
         // Display the result in the element with id="countdown-timer"
         let countdownDisplay = events[eventIndex].name + " in ";
-        if (hoursLeft > 0) countdownDisplay += hoursLeft + "h ";
-        if (minutesLeft > 0 || hoursLeft > 0) countdownDisplay += minutesLeft + "min ";
-        countdownDisplay += secondsLeft + "s ";
+        let time='';
+        if (hoursLeft > 0) time += hoursLeft + "h ";
+        if (minutesLeft > 0 || hoursLeft > 0) time += minutesLeft + "min ";
+        time += secondsLeft + "s ";
+        countdownDisplay += `<br><h1 style="font-size: 3em; font-weight: 900;">${time}</h1>`;
         document.getElementById("countdown-timer").innerHTML = countdownDisplay;
 
         // If the countdown is finished, switch to the next event
@@ -160,4 +157,69 @@ let countdownInterval;
 
 updateTableForFriday();
 eventIndex = getNextEventIndex();
+console.log("Next event index:", eventIndex, events[eventIndex]);
 startCountdown();
+function updatePrayerLabels() {
+    let now = new Date();
+    let currentIndex = -1;
+
+    for (let i = 0; i < events.length; i++) {
+        let [h, m, s] = events[i].time.split(":");
+        let eventTime = new Date();
+        eventTime.setHours(h, m, s);
+
+        if (eventTime > now) {
+            currentIndex = i - 1;
+            break;
+        }
+    }
+    if (currentIndex < 0) currentIndex = events.length - 1;
+
+    let currentPrayer = events[currentIndex].name.split(" ")[0].toLowerCase();
+    let nextPrayer = events[(currentIndex + 1) % events.length].name.split(" ")[0].toLowerCase();
+    let previousPrayer = events[(currentIndex - 1 + events.length) % events.length].name.split(" ")[0].toLowerCase();
+
+    // Reset all
+    document.querySelectorAll(".prayer").forEach(el => el.className = "prayer");
+    // Highlight 3 layers
+    if (document.getElementById(currentPrayer)) document.getElementById(currentPrayer).classList.add("current");
+    if (document.getElementById(nextPrayer)) document.getElementById(nextPrayer).classList.add("next");
+    if (document.getElementById(previousPrayer)) document.getElementById(previousPrayer).classList.add("previous");
+}
+
+// Run every minute
+setInterval(updatePrayerLabels, 60000);
+updatePrayerLabels();
+
+
+// highlightting the salah times in the table
+nextNamaz = events[eventIndex].name.split(" ")[0].toLowerCase();
+console.log("Next Namaz from events:", nextNamaz);
+namazs  = document.querySelector("tbody");
+namazs = namazs.querySelectorAll("tr");
+namazs.forEach(namaz => {
+    namazName = namaz.children[0]
+    if(namazName.innerText.toLowerCase() === nextNamaz) {
+        namaz.style.color = "#134a9cff";
+        namaz.style.fontWeight = 1000;
+        namaz.style.fontSize = "1.2em";
+        namaz.classList.add("blink-text");
+    }
+})
+
+btn = document.getElementById('nightMode');
+
+nightMode = document.querySelector('body')
+
+let flag = 0
+btn.addEventListener('click',()=>{
+    console.log("clicked", flag)
+    if(flag==0){
+        nightMode.style.backgroundColor = "black";
+        flag = 1
+    }else{
+        nightMode.style.backgroundColor = "white";
+        flag = 0
+    }
+})
+
