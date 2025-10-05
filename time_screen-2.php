@@ -44,6 +44,9 @@ foreach ($timings as $row) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masjid Timings</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Krona+One&display=swap">
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
     <style>
         * {
             margin: 0;

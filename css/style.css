@@ -1,3 +1,137 @@
+:root {
+  --mm-bg: #f7fbf8;
+  --mm-surface: #ffffff;
+  --mm-primary: #2e7d6d;        /* soft green/teal */
+  --mm-primary-600: #2a7465;
+  --mm-primary-700: #256e60;
+  --mm-accent-gold: #c9a227;     /* accent gold */
+  --mm-accent-teal: #00897b;     /* optional accent teal */
+  --mm-text: #1f2d2a;            /* deep ink */
+  --mm-muted: #6b7d76;           /* muted gray-green */
+  --mm-border: #dfe7e3;          /* soft border */
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--mm-bg);
+  color: var(--mm-text);
+}
+
+/* Links, subtle transitions */
+a, .btn, .card, .navbar, .form-control, .table, .dropdown-menu {
+  transition: all .2s ease-in-out;
+}
+
+/* Navbar - clean, fixed, subtle hover underline */
+.navbar {
+  background: var(--mm-surface) !important;
+  border-bottom: 1px solid var(--mm-border);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+}
+.navbar .navbar-brand h1, .navbar .navbar-brand .mb-0 { color: var(--mm-text); }
+.navbar .nav-link {
+  color: var(--mm-text);
+  position: relative;
+}
+.navbar .nav-link:hover, .navbar .nav-link.active { color: var(--mm-primary); }
+.navbar .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 12px; right: 12px; bottom: 6px;
+  height: 2px; background: var(--mm-primary);
+  transform: scaleX(0); transform-origin: center;
+  transition: transform .25s ease;
+}
+.navbar .nav-link:hover::after, .navbar .nav-link.active::after { transform: scaleX(1); }
+
+/* Buttons */
+.btn-primary {
+  background: var(--mm-primary) !important;
+  border-color: var(--mm-primary) !important;
+}
+.btn-primary:hover { background: var(--mm-primary-700) !important; border-color: var(--mm-primary-700) !important; }
+.btn-outline-primary {
+  color: var(--mm-primary) !important;
+  border-color: var(--mm-primary) !important;
+}
+.btn-outline-primary:hover { background: var(--mm-primary) !important; color: #fff !important; }
+
+/* Cards */
+.card {
+  border: 1px solid var(--mm-border);
+  border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.08); }
+
+/* Forms */
+.form-control, .form-select {
+  border-radius: 12px;
+  border-color: var(--mm-border);
+}
+.form-control:focus, .form-select:focus {
+  box-shadow: 0 0 0 .2rem rgba(46,125,109,.15);
+  border-color: var(--mm-primary);
+}
+
+/* Tables */
+.table { border-color: var(--mm-border); }
+.table thead { background: #eef5f2; }
+.table-striped tbody tr:nth-of-type(odd) { background: #f9fcfb; }
+
+/* Back to top button */
+.back-to-top { background: var(--mm-accent-gold); }
+.back-to-top:hover { background: #b9911f; }
+
+/* Snackbars (merged) */
+#snackbar, #greensnackbar {
+  visibility: hidden; min-width: 250px; color: #fff; text-align: center; border-radius: 8px; padding: 12px;
+  position: fixed; z-index: 9999; top: 20px; right: 20px; font-size: 14px; transform: translateX(0);
+}
+#snackbar { background-color: #dd120b; }
+#greensnackbar { background-color: #17a24a; }
+#snackbar.show, #greensnackbar.show { visibility: visible; animation: slidein .5s forwards, fadeout .5s 2s forwards; }
+@keyframes slidein { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(-50px); opacity: 1; } }
+@keyframes fadeout { from { transform: translateX(-50px); opacity: 1; } to { transform: translateX(0); opacity: 0; } }
+
+/* Dashboard (merged) */
+#wrapper { display: flex; align-items: stretch; }
+#sidebar-wrapper { position: fixed; height: 100vh; width: 60px; overflow: hidden; background-color: #1f2a27; transition: width .3s ease; }
+#sidebar-wrapper.expanded { width: 250px; }
+.sidebar-heading { text-align: center; font-size: 1rem; background-color: #15201d; color: #e6f2ee; }
+#sidebar-logo { width: 40px; height: auto; margin-right: 10px; transition: width .3s ease; }
+#sidebar-wrapper.expanded #sidebar-logo { width: 100px; }
+#sidebar-title { display: none; }
+#sidebar-wrapper.expanded #sidebar-title { display: inline; color: #e6f2ee; }
+#sidebar-wrapper .list-group-item { border: none; text-align: left; color: #e6f2ee; }
+#sidebar-wrapper .list-group-item:hover { background-color: #213630; cursor: pointer; }
+#page-content-wrapper { margin-left: 60px; transition: margin-left .3s ease; width: 100%; padding: 2rem; }
+#sidebar-wrapper.expanded ~ #page-content-wrapper { margin-left: 250px; }
+
+/* Prayer timings - modern cards/table with icons */
+.salah-time table { width: 100%; border-collapse: collapse; border: 1px solid var(--mm-border); border-radius: 12px; overflow: hidden; box-shadow: 0 8px 18px rgba(0,0,0,.06); }
+.salah-time thead { background: #eef5f2; }
+.salah-time thead th { padding: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--mm-text); }
+.salah-time tbody td { padding: 14px; background: #fff; border-bottom: 1px solid var(--mm-border); }
+.salah-time tbody tr:hover { background: #f9fcfb; }
+.salah-time tbody tr.prayer td:first-child, .salah-time tbody tr td:first-child { font-weight: 700; color: var(--mm-primary); }
+
+/* Add FA icons via pseudo-elements if Font Awesome 5 is present */
+.salah-time tbody tr#fajr td:first-child::before,
+.salah-time tbody tr#isha td:first-child::before { content: "\f186"; font-family: "Font Awesome 5 Free"; font-weight: 900; margin-right: .5rem; color: var(--mm-accent-teal); }
+.salah-time tbody tr#zuhr td:first-child::before,
+.salah-time tbody tr#dhuhr td:first-child::before,
+.salah-time tbody tr#asr td:first-child::before { content: "\f185"; font-family: "Font Awesome 5 Free"; font-weight: 900; margin-right: .5rem; color: var(--mm-accent-gold); }
+.salah-time tbody tr#maghrib td:first-child::before { content: "\f185"; font-family: "Font Awesome 5 Free"; font-weight: 900; margin-right: .5rem; color: #ff7043; }
+
+/* Form pages layout helpers */
+.form-container { max-width: 720px; margin: 120px auto 40px auto; padding: 2rem; background: var(--mm-surface); border: 1px solid var(--mm-border); border-radius: 16px; box-shadow: 0 10px 24px rgba(0,0,0,.06); }
+.form-container h2 { margin-bottom: 1rem; color: var(--mm-primary); }
+
+/* Subtle fade-in */
+.fade-in { animation: mmfade .4s ease-out both; }
+@keyframes mmfade { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: none;} }
+
 /*** Spinner Start ***/
 
 #spinner {
