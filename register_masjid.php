@@ -22,13 +22,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phone    = $_POST['phone'] ?? '';
     $email    = $_POST['email'] ?? '';
     $password = $_POST['password'] ?? '';
+    $passwordConfirm = $_POST['passwordConfirm'] ?? '';
 
     // Validation
+    // Required fields
+    if (empty(trim($name))) $errors[] = "Masjid name is required.";
+    if (empty(trim($street))) $errors[] = "Street address is required.";
+    if (empty(trim($postal)) || !preg_match('/^\d{5,6}$/', $postal)) $errors[] = "Postal code must be 5 or 6 digits.";
+    if (empty(trim($country))) $errors[] = "Country is required.";
+    if (empty(trim($state))) $errors[] = "State is required.";
+    if (empty(trim($city))) $errors[] = "City is required.";
+    if (empty(trim($phone)) || !preg_match('/^\d{10}$/', $phone)) $errors[] = "Phone number must be a 10-digit number.";
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = "Invalid email format.";
     }
     if (strlen($password) < 8) {
         $errors[] = "Password must be at least 8 characters.";
+    }
+    // Server-side confirmation check
+    if ($password !== $passwordConfirm) {
+        $errors[] = "Password and confirmation do not match.";
     }
 
     // Check duplicate email
@@ -42,13 +55,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $check->close();
 
     // Handle file upload if present
-    if (!empty($_FILES['masjidLogo']['name']) && $_FILES['masjidLogo']['error'] === UPLOAD_ERR_OK) {
-        $logo_tmp = $_FILES['masjidLogo']['tmp_name'];
-        $logo_name = basename($_FILES['masjidLogo']['name']);
-        $logo_path = "uploads/" . uniqid() . "_" . $logo_name;
-        move_uploaded_file($logo_tmp, $logo_path);
+    if (!empty($_FILES['masjidLogo']['name'])) {
+        if ($_FILES['masjidLogo']['error'] === UPLOAD_ERR_OK) {
+            $logo_tmp = $_FILES['masjidLogo']['tmp_name'];
+            $logo_name = basename($_FILES['masjidLogo']['name']);
+            $logo_path = "uploads/" . uniqid() . "_" . $logo_name;
+            if (!move_uploaded_file($logo_tmp, $logo_path)) {
+                $errors[] = "Failed to save uploaded logo file.";
+            }
+        } else {
+            $errors[] = "Logo upload error code: " . intval($_FILES['masjidLogo']['error']);
+        }
     } else {
-        $errors[] = "Logo upload failed.";
+        $errors[] = "Logo file is required.";
     }
 
     if (empty($errors)) {

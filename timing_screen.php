@@ -58,6 +58,15 @@ function convertTo24Hour($prayer, $time) {
         ];
     }
 
+    // Sort the events by time (HH:MM:SS) so they are chronological when sent to the client
+    usort($jamaatEvents, function($a, $b) {
+        $ta = array_map('intval', explode(':', $a['time']));
+        $tb = array_map('intval', explode(':', $b['time']));
+        $sa = $ta[0]*3600 + $ta[1]*60 + ($ta[2] ?? 0);
+        $sb = $tb[0]*3600 + $tb[1]*60 + ($tb[2] ?? 0);
+        return $sa <=> $sb;
+    });
+
 ?>
 
 
@@ -70,15 +79,15 @@ function convertTo24Hour($prayer, $time) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Jomdeveloper">
     <link href="css/bootstrap.min.css" rel="stylesheet">
-    <link href="css/style.css" rel="stylesheet">
+    <!-- <link href="css/style.css" rel="stylesheet"> -->
     <link rel="stylesheet" href="timing_screen.css">
-    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
+    <!-- <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/> -->
     <title>Timing Screen</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Alkatra:wght@400..700&family=Chau+Philomene+One:ital@0;1&display=swap"
-        rel="stylesheet">
+        rel="stylesheet"> -->
     <style>
         #clock-container-2 {
             display: flex;
@@ -86,10 +95,8 @@ function convertTo24Hour($prayer, $time) {
             align-items: center;
             height: 350px;
             width: 350px;
-            margin-left: 70%;
+            margin-left: 50%;
             transform: translate(-50%, 0);
-            font-family: "Alkatra", system-ui;
-            background-color: #61f385ff; /* temp */
         }
 
         .clock {
@@ -278,14 +285,11 @@ function convertTo24Hour($prayer, $time) {
             pointer-events: none;
             text-align: center;
             white-space: nowrap;
-            font-weight: 800;
-            /* font-family: 'Amiri', serif; */
         }
 
         .logo-name {
-            background-color: red;
             width: 500px;
-            height: 150px;
+            height: 110px;
             display: flex;
             justify-content: space-evenly;
             align-items: center;
@@ -293,8 +297,8 @@ function convertTo24Hour($prayer, $time) {
         }
 
         .logo {
-            width: 100px;
-            height: 100px;
+            width: 80px;
+            height: 80px;
             border-radius: 50%;
             background-color: #45d5daff;
             display: flex;
@@ -465,6 +469,7 @@ function convertTo24Hour($prayer, $time) {
             <div class="countdown">
                 <h1 id="countdown-timer">Zuhr Azan in 2h 37min</h1>
             </div>
+            <div class="table-container">
             <table>
                 <thead>
                     <tr>
@@ -475,6 +480,7 @@ function convertTo24Hour($prayer, $time) {
                 </thead>
                 <tbody id="table-body">
                     <?php foreach ($timings as $row): ?>
+                        <?php if (strtolower($row['prayer_name']) === 'jumah') continue; // client JS will show Jumah on Fridays ?>
                         <tr>
                             <td><?= htmlspecialchars($row['prayer_name']) ?></td>
                             <td><?= date(format: 'H:i', timestamp: strtotime(datetime: $row['azan_time'])) ?></td>
@@ -483,13 +489,17 @@ function convertTo24Hour($prayer, $time) {
                     <?php endforeach; ?>
                 </tbody>
             </table>
+            </div>
+            
         </div>
     </div>
 
     
     <script>
         const events = <?= json_encode($jamaatEvents) ?>;
-        console.log(events);
+        const timings = <?= json_encode($timings) ?>;
+        console.log('events', events);
+        console.log('timings', timings);
     </script>
 
 
@@ -507,9 +517,9 @@ function convertTo24Hour($prayer, $time) {
             "Muharram": "Muharram",
             "Šafar": "Safar",
             "Rabīʿ al-awwal": "Rabi al-Awwal",
-            "Rabīʿ al-thānī": "Rabi us-sani",
+            "Rabīʿ al-thānī": "Rabi al-Akhir",
             "Jumādā al-ūlá": "Jumadi al-Awwal",
-            "Jumādā al-ākhirah": "Jumadi us-sani",
+            "Jumādā al-ākhirah": "Jumadi al-Akhir",
             "Rajab": "Rajab",
             "Shaʿbān": "Sha'ban",
             "Ramaḍān": "Ramazan",
@@ -555,38 +565,61 @@ function convertTo24Hour($prayer, $time) {
         setInterval(() => {
             hijriDate(events[3].time); 
         }, 60 * 60 * 1000); // Update every hour    
-        
+
     </script>
 
 
-<button class="fab" id="switch-screen" aria-label="Switch timing screen"><i class="fas fa-exchange-alt"></i></button>
+    <!-- FAB Button -->
+    <button class="fab" id="switch-screen" aria-label="Switch screen">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <path d="M16 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M20 7H9a4 4 0 0 0-4 4v1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 21l-4-4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 17h11a4 4 0 0 0 4-4v-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </button>
 
-    <!-- Backdrop -->
+    <!-- Backdrop and Floating Screen -->
     <div class="backdrop" id="backdrop"></div>
-
-    <!-- Floating Screen -->
     <div class="floating-screen" id="floating-screen" role="dialog" aria-modal="true" aria-labelledby="switchTitle">
         <div class="switch-header">
             <div>
                 <div id="switchTitle" class="switch-title">Switch timing screen</div>
                 <div class="switch-sub">Choose a layout</div>
             </div>
-            <button class="close-btn" id="close-btn" aria-label="Close">&times;</button>
+            <button class="close-btn" id="close-btn" aria-label="Close">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                    <path d="M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M6 6l12 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
         </div>
         <div class="content-container">
             <div class="content-card">
-                <div class="icon"><i class="fas fa-th-large"></i></div>
+                <div class="icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                        <rect x="3" y="3" width="8" height="8" stroke="currentColor" stroke-width="1.4" rx="1"/>
+                        <rect x="13" y="3" width="8" height="8" stroke="currentColor" stroke-width="1.4" rx="1"/>
+                        <rect x="3" y="13" width="8" height="8" stroke="currentColor" stroke-width="1.4" rx="1"/>
+                        <rect x="13" y="13" width="8" height="8" stroke="currentColor" stroke-width="1.4" rx="1"/>
+                    </svg>
+                </div>
                 <div>Modern timetable (Screen 2)</div>
                 <a href="time_screen-2.php?id=<?= $masjidId ?>">Go to Screen 2</a>
             </div>
             <div class="content-card">
-                <div class="icon"><i class="fas fa-clock"></i></div>
+                <div class="icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.4"/>
+                        <path d="M12 7v6l4 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
                 <div>Classic analog + table</div>
                 <a href="timing_screen.php?id=<?= $masjidId ?>">Stay on Screen 1</a>
             </div>
         </div>
     </div>
-    
+
     <script>
         const fabBtn = document.getElementById('switch-screen');
         const backdrop = document.getElementById('backdrop');
@@ -608,6 +641,6 @@ function convertTo24Hour($prayer, $time) {
         closeBtn.addEventListener('click', closeScreen);
         backdrop.addEventListener('click', closeScreen);
     </script>
-</body>
+    </body>
 
-</html>
+    </html>

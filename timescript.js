@@ -37,45 +37,164 @@ setInterval(updateClock, 1000);
 console.log(events)
 let eventIndex = 2;
 let countdownInterval;
+// Timeout used to wait for the "started" display to finish
+let startedTimeout = null;
+
+// Defensive guard: ensure `events` is defined and is a non-empty array before proceeding
+if (!Array.isArray(events) || events.length === 0) {
+    console.error('timescript.js: `events` is not defined or empty. Countdown will not start.', events);
+} else {
+    // All initialization that depends on `events` goes inside this block
+    // Ensure events are sorted client-side as well (HH:MM:SS)
+    // If today is not Friday, remove any Jumah entries that might exist in the events array
+    const isFriday = (new Date()).getDay() === 5;
+    // helper: normalize prayer names (lowercase, remove punctuation and diacritics)
+    function normalizeName(s) {
+        if (!s) return '';
+        // remove diacritics and non-letters, collapse spaces
+        return s.toString().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[^a-z0-9\s]/g, '').trim();
+    }
+    function isDhuhrName(s) {
+        const n = normalizeName(s);
+        return n.includes('dhuhr') || n.includes('zuhr') || n.includes('zuh') || n.includes('dhu');
+    }
+    function isJumahName(s) {
+        const n = normalizeName(s);
+        return n.includes('jumah') || n.includes('jumuah') || n.includes('jummah') || n.includes('juma');
+    }
+    if (!isFriday) {
+        // Remove 'Jumah' entries in-place to avoid reassigning the `events` const
+        for (let i = events.length - 1; i >= 0; i--) {
+            if (events[i] && events[i].name && isJumahName(events[i].name)) {
+                events.splice(i, 1);
+            }
+        }
+
+        // If Dhuhr entries are missing, try to reinstate them from the `timings` payload
+        const hasDhuhr = events.some(e => {
+            const n = (e && e.name) ? e.name.toLowerCase() : '';
+            return n.startsWith('dhuhr') || n.startsWith('zuhr');
+        });
+        if (!hasDhuhr && Array.isArray(timings)) {
+                const dhuhrTiming = timings.find(t => t.prayer_name && isDhuhrName(t.prayer_name));
+            if (dhuhrTiming) {
+                const normalizeTime = (t) => {
+                    if (!t) return null;
+                    const parts = t.split(':').map(Number);
+                    if (parts.length === 2) return String(parts[0]).padStart(2,'0') + ':' + String(parts[1]).padStart(2,'0') + ':00';
+                    if (parts.length >= 3) return String(parts[0]).padStart(2,'0') + ':' + String(parts[1]).padStart(2,'0') + ':' + String(parts[2]).padStart(2,'0');
+                    return t;
+                };
+                const az = normalizeTime(dhuhrTiming.azan_time);
+                const ja = normalizeTime(dhuhrTiming.jamaat_time);
+                if (az) events.push({ name: 'Dhuhr Azan', time: az });
+                if (ja) events.push({ name: 'Dhuhr Jamaat', time: ja });
+            }
+        }
+    }
+
+    events.sort((a, b) => {
+        const pa = a.time.split(':').map(Number);
+        const pb = b.time.split(':').map(Number);
+        const sa = pa[0]*3600 + pa[1]*60 + (pa[2] || 0);
+        const sb = pb[0]*3600 + pb[1]*60 + (pb[2] || 0);
+        return sa - sb;
+    });
+
+    // Start the first countdown and initialize labels/highlighting
+    updateTableForFriday();
+    eventIndex = getNextEventIndex();
+    console.log("Next event index:", eventIndex, events[eventIndex]);
+    startCountdown();
+
+    // Prayer label updater
+    // Run every minute
+    setInterval(updatePrayerLabels, 60000);
+    updatePrayerLabels();
+
+    // highlightting the salah times in the table
+    nextNamaz = events[eventIndex].name.split(" ")[0].toLowerCase();
+    console.log("Next Namaz from events:", nextNamaz);
+    namazs  = document.querySelector("tbody");
+    namazs = namazs.querySelectorAll("tr");
+    namazs.forEach(namaz => {
+        namazName = namaz.children[0]
+        if(namazName.innerText.toLowerCase() === nextNamaz) {
+            namaz.style.color = "#134a9cff";
+            namaz.style.fontWeight = 1000;
+            namaz.style.fontSize = "1.2em";
+            namaz.classList.add("blink-text");
+        }
+    })
+
+}
 
     function updateTableForFriday() {
+        // Use timings array provided by PHP to dynamically update the table for Friday
         let today = new Date().getDay();
-        if (today === 5) { // Friday
-            events[2] = { name: "Jumah Azan", time: "13:00:00" };
-            events[3] = { name: "Jumah Jamaat", time: "14:00:00" };
-    
-            document.querySelector("tbody").innerHTML = `
-                <tr>
-                    <td>Fajr</td>
-                    <td>4:45</td>
-                    <td>5:15</td>
-                </tr>
-                <tr>
-                    <td>Jumah</td>
-                    <td>1:00</td>
-                    <td>2:00</td>
-                </tr>
-                <tr>
-                    <td>Asr</td>
-                    <td>5:30</td>
-                    <td>6:10</td>
-                </tr>
-                <tr>
-                    <td>Maghrib</td>
-                    <td>7:00</td>
-                    <td>7:03</td>
-                </tr>
-                <tr>
-                    <td>Isha</td>
-                    <td>8:20</td>
-                    <td>8:40</td>
-                </tr>
-                <tr>
-                    <td>Shurooq</td>
-                    <td>6:05</td>
-                    <td>-</td>
-                </tr>
-            `;
+        if (today === 5 && Array.isArray(timings) && timings.length > 0) { // Friday
+            // Find index of Dhuhr in the rendered table (we assume prayer order matches timings)
+            const tbody = document.querySelector('tbody');
+            if (!tbody) return;
+
+            // Build new tbody HTML by mapping timings; replace Dhuhr with Jumah label
+            // Find primary timings
+            const dhuhrTiming = timings.find(t => t.prayer_name.toLowerCase() === 'dhuhr');
+            const jumahTiming = timings.find(t => t.prayer_name.toLowerCase() === 'jumah');
+            const replacementTiming = jumahTiming || dhuhrTiming;
+
+            let rowsHtml = '';
+            for (let i = 0; i < timings.length; i++) {
+                const row = timings[i];
+                const pname = row.prayer_name.toLowerCase();
+
+                // Skip any explicit Jumah rows to avoid duplicates; we'll use Dhuhr's row as Jumah
+                if (pname === 'jumah') continue;
+
+                let label = row.prayer_name;
+                let azan = row.azan_time;
+                let jamaat = row.jamaat_time;
+
+                if (pname === 'dhuhr') {
+                    // Replace Dhuhr with Jumah label and use replacementTiming data if available
+                    label = 'Jumah';
+                    if (replacementTiming) {
+                        azan = replacementTiming.azan_time;
+                        jamaat = replacementTiming.jamaat_time;
+                    }
+                }
+
+                // Format times for display H:MM
+                const az = azan ? azan.split(':').map(Number) : [0,0];
+                const ja = jamaat ? jamaat.split(':').map(Number) : [0,0];
+                const azanDisplay = azan ? `${az[0]}:${String(az[1]).padStart(2,'0')}` : '-';
+                const jamaatDisplay = jamaat ? `${ja[0]}:${String(ja[1]).padStart(2,'0')}` : '-';
+
+                rowsHtml += `<tr><td>${label}</td><td>${azanDisplay}</td><td>${jamaatDisplay}</td></tr>`;
+            }
+
+            tbody.innerHTML = rowsHtml;
+
+            // Update events array: remove any existing Jumah entries and repoint Dhuhr entries to Jumah
+            // Remove existing 'Jumah' entries
+            for (let i = events.length - 1; i >= 0; i--) {
+                if (events[i].name.toLowerCase().startsWith('jumah')) events.splice(i, 1);
+            }
+
+            // Repoint Dhuhr entries to Jumah using replacementTiming
+            if (replacementTiming) {
+                for (let i = 0; i < events.length; i++) {
+                    if (events[i].name.toLowerCase().startsWith('dhuhr')) {
+                        if (events[i].name.toLowerCase().includes('azan')) {
+                            events[i].name = 'Jumah Azan';
+                            events[i].time = replacementTiming.azan_time;
+                        } else {
+                            events[i].name = 'Jumah Jamaat';
+                            events[i].time = replacementTiming.jamaat_time;
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -93,72 +212,115 @@ function getEventDate(timeStr) {
 
     // If this event is already past today, schedule for tomorrow
     if (eventDate <= now) {
-        eventDate.setDate(eventDate.getDate());
+        // schedule for tomorrow
+        eventDate.setDate(eventDate.getDate() + 1);
     }
 
     return eventDate;
 }
 
-let eventTime = getEventDate(events[eventIndex].time);
 
-
-
+    // Find the next upcoming event index based on today's times
     function getNextEventIndex() {
-        let now = new Date();
+        const now = new Date();
         for (let i = 0; i < events.length; i++) {
-            let eventTime = getEventDate(events[i].time);
-            // console.log("Now:", now);
-            // console.log("Checking event:", eventTime);
-            console.log(i)
-            console.log("Event:", events[i].name, eventTime, "Now:", now);      
-            if (eventTime > now) {
-                return i;
-            }
+            const [h, m, s] = events[i].time.split(':').map(Number);
+            const eventToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, s);
+            console.log(i);
+            console.log("Event:", events[i].name, eventToday, "Now:", now);
+            if (eventToday > now) return i;
         }
-        return 0; // If all events are past, start with the first event
+        // If none later today, start with the first event (tomorrow)
+        return 0;
     }
 
+
+
+    
+
+    // Timeout used to wait for the "started" display to finish (declared earlier)
+
     function startCountdown() {
+        // Defensive: clear previous timers
         clearInterval(countdownInterval);
+        if (startedTimeout) { clearTimeout(startedTimeout); startedTimeout = null; }
 
-    let eventTime = getEventDate(events[eventIndex].time);
+        const STARTED_WINDOW_MS = 2 * 60 * 1000; // 2 minutes
 
-    countdownInterval = setInterval(function() {
-        let now = new Date().getTime();
-        let distance = eventTime - now;
+        // Use a bounded loop to skip past events that are long finished and to handle events
+        // that started within the STARTED_WINDOW_MS. This avoids recursive re-entry and
+        // prevents an accidental infinite loop when times/data are inconsistent.
+        const now = new Date();
+        let attempts = 0;
+        const maxAttempts = events.length || 1;
 
-        // Time calculations for hours, minutes, and seconds
-        let hoursLeft = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        let minutesLeft = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-        let secondsLeft = Math.floor((distance % (1000 * 60)) / 1000);
+        while (attempts < maxAttempts) {
+            const [eh, em, es] = events[eventIndex].time.split(':').map(Number);
+            const eventTimeToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), eh, em, es);
 
-        // Display the result in the element with id="countdown-timer"
-        let countdownDisplay = events[eventIndex].name + " in ";
-        let time='';
-        if (hoursLeft > 0) time += hoursLeft + "h ";
-        if (minutesLeft > 0 || hoursLeft > 0) time += minutesLeft + "min ";
-        time += secondsLeft + "s ";
-        countdownDisplay += `<br><h1 style="font-size: 3em; font-weight: 900;">${time}</h1>`;
-        document.getElementById("countdown-timer").innerHTML = countdownDisplay;
+            if (eventTimeToday > now) {
+                // This event is still in the future today — break and start countdown to it
+                break;
+            }
 
-        // If the countdown is finished, switch to the next event
-        if (distance < 0) {
-            clearInterval(countdownInterval);
-            document.getElementById("countdown-timer").innerHTML = events[eventIndex].name + " has started!";
-            setTimeout(function() {
-                eventIndex = (eventIndex + 1) % events.length;
-                startCountdown();
-            }, 5000); // Display the "started" message for 5 seconds
+            const elapsed = now - eventTimeToday;
+            if (elapsed < STARTED_WINDOW_MS) {
+                // Event started recently — show "has started" for remaining window then advance
+                const remaining = STARTED_WINDOW_MS - elapsed;
+                console.log(events[eventIndex].name + " has started (showing for remaining " + remaining + "ms)");
+                document.getElementById("countdown-timer").innerHTML = events[eventIndex].name + " has started!";
+
+                // Schedule move to next event after the remaining started window
+                startedTimeout = setTimeout(function() {
+                    console.log("Advancing from started event: " + events[eventIndex].name);
+                    eventIndex = (eventIndex + 1) % events.length;
+                    startCountdown();
+                }, remaining);
+
+                return;
+            }
+
+            // Event is long past — skip to next and continue loop
+            console.log("Event " + events[eventIndex].name + " was long ago — skipping to next");
+            eventIndex = (eventIndex + 1) % events.length;
+            attempts++;
+            // If we've looped through all events and none are in future or within started window,
+            // we'll fall through and start a countdown to the computed event (which will be scheduled for tomorrow).
         }
-    }, 1000);
-}
 
-// Start the first countdown
+        // Compute next target time (may be tomorrow if all today's times passed)
+        let eventTime = getEventDate(events[eventIndex].time).getTime();
 
-updateTableForFriday();
-eventIndex = getNextEventIndex();
-console.log("Next event index:", eventIndex, events[eventIndex]);
-startCountdown();
+        countdownInterval = setInterval(function() {
+            let nowMs = Date.now();
+            let distance = eventTime - nowMs;
+
+            // Time calculations for hours, minutes, and seconds
+            let hoursLeft = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            let minutesLeft = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            let secondsLeft = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Display the result in the element with id="countdown-timer"
+            let countdownDisplay = events[eventIndex].name + " in ";
+            let time='';
+            if (hoursLeft > 0) time += hoursLeft + "h ";
+            if (minutesLeft > 0 || hoursLeft > 0) time += minutesLeft + "min ";
+            time += secondsLeft + "s ";
+            countdownDisplay += `<br><h1 style="font-size: 3em; font-weight: 900;">${time}</h1>`;
+            document.getElementById("countdown-timer").innerHTML = countdownDisplay;
+
+            // When countdown reaches the event time, show "has started" for STARTED_WINDOW_MS then advance
+            if (distance <= 0) {
+                clearInterval(countdownInterval);
+                document.getElementById("countdown-timer").innerHTML = events[eventIndex].name + " has started!";
+                startedTimeout = setTimeout(function() {
+                    eventIndex = (eventIndex + 1) % events.length;
+                    startCountdown();
+                }, STARTED_WINDOW_MS);
+            }
+        }, 1000);
+    }
+
 function updatePrayerLabels() {
     let now = new Date();
     let currentIndex = -1;
@@ -187,26 +349,6 @@ function updatePrayerLabels() {
     if (document.getElementById(previousPrayer)) document.getElementById(previousPrayer).classList.add("previous");
 }
 
-// Run every minute
-setInterval(updatePrayerLabels, 60000);
-updatePrayerLabels();
-
-
-// highlightting the salah times in the table
-nextNamaz = events[eventIndex].name.split(" ")[0].toLowerCase();
-console.log("Next Namaz from events:", nextNamaz);
-namazs  = document.querySelector("tbody");
-namazs = namazs.querySelectorAll("tr");
-namazs.forEach(namaz => {
-    namazName = namaz.children[0]
-    if(namazName.innerText.toLowerCase() === nextNamaz) {
-        namaz.style.color = "#134a9cff";
-        namaz.style.fontWeight = 1000;
-        namaz.style.fontSize = "1.2em";
-        namaz.classList.add("blink-text");
-    }
-})
-
 btn = document.getElementById('nightMode');
 
 nightMode = document.querySelector('body')
@@ -222,4 +364,3 @@ btn.addEventListener('click',()=>{
         flag = 0
     }
 })
-

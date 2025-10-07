@@ -1,5 +1,96 @@
-@import url('https://fonts.googleapis.com/css2?family=Rammetto+One&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Krona+One&display=swap');
+/* Table container — no internal scroll; table flows with the page */
+
+.table-container {
+    height: auto;
+    overflow: visible;
+    display: block;
+}
+
+.table-container table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed; /* keep columns aligned */
+}
+
+/* Consolidated table container & layout styles */
+.table-container {
+    /* let the container size naturally; page will scroll if content overflows */
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    display: block;
+}
+
+.table-container table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed; /* keep columns aligned */
+}
+
+/* normal thead/tbody behavior so the table flows with the page (no internal scrolling) */
+
+.table-container thead th {
+    padding: 10px 8px;
+    font-size: 0.95em;
+    text-align: center;
+    background: var(--mm-surface);
+}
+
+/* thead/tbody use default display (no special rules) */
+
+.table-container tbody tr {
+    transition: all 0.15s ease;
+    height: 42px; /* compact row height; adjust if needed */
+}
+
+.table-container tbody td {
+    text-align: center;
+    background: #fff;
+    border-bottom: 1px solid var(--mm-border);
+    font-weight: 600;
+    vertical-align: middle;
+    padding: 8px 6px;
+    font-size: 0.95em;
+    word-wrap: break-word;
+}
+
+.table-container tbody tr:hover {
+    background: #f9fcfb;
+}
+
+.table-container tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table-container tbody td:first-child {
+    font-weight: 700;
+    color: var(--mm-primary);
+    text-align: left;
+    padding-left: 12px;
+    width: 40%;
+}
+
+.table-container thead th:nth-child(2),
+.table-container thead th:nth-child(3),
+.table-container tbody td:nth-child(2),
+.table-container tbody td:nth-child(3) {
+    width: 30%;
+}
+
+
+:root {
+    --mm-bg: #f7fbf8;
+    --mm-surface: #ffffff;
+  --mm-primary: #2e7d6d;
+  --mm-primary-600: #2a7465;
+  --mm-primary-700: #256e60;
+  --mm-accent-gold: #c9a227;
+  --mm-text: #1f2d2a;
+  --mm-muted: #6b7d76;
+  --mm-border: #dfe7e3;
+}
+@import url('https://fonts.googleapis.com/css2?family=Alkatra:wght@400..700&family=Chau+Philomene+One:ital@0;1&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap');
+
 * {
     margin: 0;
     padding: 0;
@@ -7,45 +98,89 @@
 }
 
 body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    width: 100vw;
+     font-family: "Chau Philomene One", sans-serif;
+    background: var(--mm-bg);
+    color: var(--mm-text);
+    /* width:100%; */
+    min-height: 100vh;
     overflow-x: hidden;
     overflow-y: auto;
-    background-color: #bac0c9;
-     font-family: "Krona One", sans-serif;
-    /* font-weight: 400; */
-}
-.container {
-    padding: 16px;
-    display: grid;
-    grid-template-columns: 1fr 1.5fr;
-    gap: 16px;
-    width: 100%;
-    max-width: 1400px;
-    margin: 12px auto 24px auto;
-   background-color: #bb5050;   /*  temp */
+    margin: 0;
+    padding: 0;
+    background-color: #e4dfdf;
 }
 
-@media (max-width: 680px) {
+.container {
+    display: grid;
+    grid-template-columns: 1fr 1.8fr;
+    gap: 20px;
+    padding: 15px;
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    height: 100vh;
+    overflow: hidden;
+}
+
+@media (max-width: 768px) {
     .container {
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: 15px;
+        padding: 10px;
     }
 
-    .salah-time {
-        width: 100%;
+    .logo-name {
+        padding: 10px 15px;
+    }
+
+    .logo {
+        width: 50px;
+        height: 50px;
+    }
+
+    .mosque-info h1 {
+        font-size: 1.2em;
+    }
+
+    .digital-clock {
+        padding: 15px;
+    }
+
+    #time {
+        font-size: 20px;
+    }
+
+    .countdown {
+        padding: 10px 12px;
+    }
+
+    #countdown-timer {
+        font-size: 1.1em;
+    }
+
+    thead th {
+        padding: 12px 8px;
+        font-size: 1em;
+    }
+
+    tbody td {
+        padding: 12px 8px;
+        font-size: 1em;
+    }
+
+    tbody tr {
+        height: 50px;
     }
 }
 
 .clock-container {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: space-around;
-    margin: 10px;
+    gap: 15px;
+    height: 100%;
+    width: 520px;
+    overflow: hidden;
+    /* background-color: #63a874; */
 }
 /* 
 .clock {
@@ -147,135 +282,180 @@ body {
     color: #999;          /* Lighter for upcoming prayer */
 }
 
-@media (max-width: 680px) {
-    .clock {
-        width: 300px;
-        height: 300px;
-    }
 
-    .clock::before {
-        width: 300px;
-        height: 300px;
-    }
+/* Masjid header styling */
+.logo-name {
+    background: var(--mm-surface);
+    border: 1px solid var(--mm-border);
+    border-radius: 16px;
+    padding: 15px 20px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-shrink: 0;
 }
 
-@media (max-width: 680px) {
-    .hour-hand {
-        height: 80px;
-    }
+.logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    flex-shrink: 0;
+}
 
-    .minute-hand {
-        height: 105px;
-    }
-
-    .second-hand {
-        height: 120px;
-    }
+.logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .mosque-info {
-    position: relative;
-    top:-20px;
-    text-align: center;
-    width:400px;
-    font-size: 13px;
+    text-align: left;
+}
+
+.mosque-info h1 {
+    font-size: 1.4em;
+    font-weight: 700;
+    color: var(--mm-text);
+    margin-bottom: 5px;
+}
+
+.mosque-info p {
+    color: var(--mm-muted);
+    font-weight: 500;
+    font-size: 0.9em;
+    margin: 0;
 }
 
 .digital-clock {
+    background: var(--mm-surface);
+    border: 1px solid var(--mm-border);
+    border-radius: 16px;
+    padding-top: 10px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.06);
     text-align: center;
-    font-size: 1em;
+    flex-shrink: 0;
+    height: 100px;
 }
 
 #time {
-    font-size: 3em;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--mm-text);
+    
 }
 
 #date {
-    font-size: 1.2em;
+    color:#1f2d2a;
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    font-weight: 1000;
+    
+}
+#hijri {
+    color:#1f2d2a ;
+    font-size: 15px;
+    font-weight: 600;
+    font-weight: 1000;
 }
 
 .salah-time {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    width: 100%;
-    max-width: 880px;
-    overflow-x: auto;
+    gap: 15px;
+    height: 100%;
+    overflow: hidden;
 }
 
 .countdown {
-    margin: 20px;
+    background: var(--mm-primary);
+    color: white;
+    border-radius: 12px;
+    padding: 12px 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    text-align: center;
+    flex-shrink: 0;
 }
 
 #countdown-timer {
-    font-size: 1.7em;
-    color: #1d3a68;
-    font-weight: 900;
-    text-align: center;
+    font-size: 1.2em;
+    font-weight: 700;
+    margin: 0;
 }
 
-@media (max-width: 680px) {
-    #countdown-timer {
-        font-size: 2.05em;
-        text-align: center;
-        margin: 0;
-    }
-
-    .countdown {
-        margin: 0;
-    }
-}
 
 table {
-    width: 90%;
+    width: 100%;
     border-collapse: collapse;
-    margin-top: 10px;
-    /* height: 70%; */
-    box-shadow: 5px 5px 10px rgba(7, 0, 0, 0.2);
-    border-bottom-left-radius: 10px;
-    border-bottom-right-radius: 10px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    flex: 1;
+    background: var(--mm-surface);
+    border: 1px solid var(--mm-border);
+    
 }
 
 thead {
-    background: #333446;
-    color: white;
-    text-align: left;  
-     
+    background: #eef5f2;
 }
 
 thead th {
-    font-size: clamp(1rem, 2.4vw, 2em);
-    background: #333446;
+    padding: 15px 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--mm-text);
+    font-size: 1.1em;
     text-align: center;
-    height: 60px;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
     white-space: nowrap;
+}
+
+/* Make table more compact */
+thead th {
+    padding: 10px 8px; /* reduced padding */
+    font-size: 0.95em; /* slightly smaller header text */
+}
+
+/* Standard table flow — no internal scrolling */
+tbody tr {
+    transition: all 0.15s ease;
+    height: 42px; /* compact row height */
 }
 
 tbody td {
-    border-bottom: 1px solid #aca4a4;
     text-align: center;
-    background-color: #e2eaf7;
-    height: 15px;
-    font-size: clamp(0.9rem, 1.8vw, 1.1rem);
-    white-space: nowrap;
-}
-tbody tr:last-child td {
-    border-bottom: none;
-    border-bottom-left-radius: 10px;
-    border-bottom-right-radius: 10px;
+    background: #fff;
+    border-bottom: 1px solid var(--mm-border);
+    font-weight: 600;
+    vertical-align: middle;
+    padding: 8px 6px;
+    font-size: 0.95em;
+    word-wrap: break-word;
 }
 
-tbody tr{
-    height:50px;
+tbody tr:hover {
+    background: #f9fcfb;
 }
-@media (max-width: 680px) {
-    thead th,
-    tbody td {
-        font-size: 1em;
-        /* padding: 5px; */
-    }
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody td:first-child {
+    font-weight: 700;
+    color: var(--mm-primary);
+    text-align: left;
+    padding-left: 12px;
+    width: 40%;
+}
+
+tbody td:nth-child(2),
+tbody td:nth-child(3) {
+    width: 30%;
 }
 /* Prayer Labels Styling */
 .prayer {
@@ -367,25 +547,31 @@ tbody tr{
 
 
 /* FAB Button */
-        .fab {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background-color: #ff6a00; /* orange */
-            color:#fff;
-            position: fixed;
-            bottom: 5%;
-            right: 5%;
-            border: none;
-            cursor: pointer;
-            z-index: 1000;
-            box-shadow: 0 6px 14px rgba(0,0,0,0.25);
-            transition: transform 0.2s, box-shadow .2s;
-            display:flex;align-items:center;justify-content:center;
-            font-size:18px;
-        }
+.fab {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    background: var(--mm-primary);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(46,125,109,0.3);
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
 
-        .fab:hover { transform: scale(1.08); box-shadow: 0 10px 18px rgba(0,0,0,0.3);}
+.fab:hover {
+    transform: scale(1.1);
+    background: var(--mm-primary-700);
+    box-shadow: 0 12px 24px rgba(46,125,109,0.4);
+}
 
         /* Backdrop with blur */
         .backdrop {
@@ -407,28 +593,29 @@ tbody tr{
             visibility: visible;
         }
 
-        /* Floating Screen */
-        .floating-screen {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-150%, -50%);
-            width: 720px;
-            min-height: 420px;
-            background-color: #ffffff;
-            border-radius: 16px;
-            box-shadow: 0 18px 50px rgba(0,0,0,0.25);
-            z-index: 1002;
-            padding: 24px;
-            opacity: 0;
-            visibility: hidden;
-            transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease;
-            display: flex;
-            flex-direction: column;
-            gap:16px;
-            justify-content: flex-start;
-            align-items: stretch;
-        }
+/* Floating Screen */
+.floating-screen {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-150%, -50%);
+    width: 720px;
+    min-height: 420px;
+    background-color: var(--mm-surface);
+    border: 1px solid var(--mm-border);
+    border-radius: 16px;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.25);
+    z-index: 1002;
+    padding: 24px;
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    justify-content: flex-start;
+    align-items: stretch;
+}
 
         .floating-screen.active {
             transform: translate(-50%, -50%);
@@ -449,6 +636,42 @@ tbody tr{
             cursor: pointer;
             color: #666;
             display: flex;
+.table-container {
+    max-height: 340px; /* reduced container height - adjust as needed */
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Make table fill the container vertically */
+.table-container table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed; /* keep columns aligned */
+}
+
+/* Keep tbody scrollable inside container */
+.table-container tbody {
+    display: block;
+    overflow-y: auto;
+    /* reserve space so header doesn't overlap content */
+    max-height: calc(340px - 48px); /* subtract header height (approx) */
+}
+
+/* Make thead sticky and align with body columns */
+.table-container thead {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+}
+
+.table-container thead th {
+    position: sticky;
+    top: 0;
+    background: var(--mm-surface);
+    z-index: 5;
+}
+
             align-items: center;
             justify-content: center;
             border-radius: 50%;
@@ -459,10 +682,23 @@ tbody tr{
             background-color: #f0f0f0;
         }
 
-        /* Content Divs */
-        .switch-header{ display:flex; align-items:center; justify-content:space-between; }
-        .switch-title{ font-weight:800; font-size:20px; color:#1f2937; }
-        .switch-sub{ color:#6b7280; font-size:13px; }
+/* Content Divs */
+.switch-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.switch-title {
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--mm-text);
+}
+
+.switch-sub {
+    color: var(--mm-muted);
+    font-size: 13px;
+}
         .content-container {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -470,14 +706,103 @@ tbody tr{
             margin-top: 6px;
         }
 
-        .content-card {
-            border-radius: 12px;
-            background: #f7faf9;
-            border: 1px solid #e5e7eb;
-            padding: 18px;
-            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
-            text-align:center;
-        }
-        .content-card .icon{ font-size:28px; color:#2e7d6d; }
-        .content-card a{ text-decoration:none; font-weight:700; color:#1f2937; }
-        .content-card a:hover{ color:#2e7d6d; }
+.content-card {
+    border-radius: 12px;
+    background: var(--mm-bg);
+    border: 1px solid var(--mm-border);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.content-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+}
+
+.content-card .icon {
+    font-size: 28px;
+    color: var(--mm-primary);
+}
+
+.content-card a {
+    text-decoration: none;
+    font-weight: 700;
+    color: var(--mm-text);
+}
+
+.content-card a:hover {
+    color: var(--mm-primary);
+}
+
+/* Final override: ensure proper table layout and alignment for the timing screen */
+.salah-time table {
+    width: 100%;
+    table-layout: fixed; /* keep header and body columns aligned */
+    border-collapse: collapse;
+}
+
+.salah-time thead {
+    display: table-header-group; /* explicit to override any earlier display:block */
+    
+}
+
+.salah-time thead th {
+    padding: 10px 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--mm-text);
+    font-size: 1em;
+    text-align: center;
+    white-space: nowrap;
+    box-sizing: border-box;
+    background-color: #c2e2de;
+    height: 65px;
+}
+
+.salah-time tbody {
+    display: table-row-group; /* ensure normal flow */
+    height: 300px;;
+}
+
+.salah-time tbody tr {
+    height: 42px; /* compact but readable */
+}
+
+.salah-time tbody td {
+    padding: 8px 6px;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: 600;
+    font-size: 0.95em;
+    border-bottom: 1px solid var(--mm-border);
+    box-sizing: border-box;
+    word-wrap: break-word;
+}
+
+.salah-time tbody td:first-child {
+    text-align: center;
+    padding-left: 12px;
+    width: 40%;
+    font-weight: 700;
+}
+
+.salah-time thead th:nth-child(2),
+.salah-time thead th:nth-child(3),
+.salah-time tbody td:nth-child(2),
+.salah-time tbody td:nth-child(3) {
+    width: 30%;
+    text-align: center;
+}
+
+/* small-screen adjustments */
+@media (max-width: 768px) {
+    .salah-time tbody tr { height: 50px; }
+    .salah-time tbody td:first-child { width: 50%; }
+}
